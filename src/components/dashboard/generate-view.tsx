@@ -75,7 +75,7 @@ export function GenerateView() {
             className={cn(
               'group relative overflow-hidden rounded-xl border p-4 text-left transition-all',
               mode === m.id
-                ? 'border-pulse/40 bg-card shadow-[0_0_36px_-12px_color-mix(in_oklch,var(--pulse)_50%,transparent)]'
+                ? 'border-border/60 bg-card '
                 : 'border-border/60 bg-card/40 hover:border-border hover:bg-card/70'
             )}
           >
@@ -83,7 +83,7 @@ export function GenerateView() {
               className={cn(
                 'mb-3 grid h-10 w-10 place-items-center rounded-lg transition-all',
                 mode === m.id
-                  ? 'bg-gradient-to-br from-pulse to-pulse-glow text-white'
+                  ? 'bg-foreground text-background'
                   : 'bg-accent text-muted-foreground'
               )}
             >
@@ -106,7 +106,7 @@ export function GenerateView() {
             value={prompt}
             onChange={(e) => setPrompt(e.target.value)}
             placeholder={`Describe the ${mode} you want to generate…`}
-            className="min-h-[160px] resize-none rounded-xl border border-border/60 bg-background/60 p-3 text-sm outline-none focus:border-pulse/50"
+            className="min-h-[160px] resize-none rounded-xl border border-border/60 bg-background/60 p-3 text-sm outline-none focus:border-border/60"
           />
 
           {/* Presets */}
@@ -119,7 +119,7 @@ export function GenerateView() {
                 <button
                   key={i}
                   onClick={() => setPrompt(p)}
-                  className="rounded-full border border-border/60 bg-card/40 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-pulse/40 hover:text-foreground"
+                  className="rounded-full border border-border/60 bg-card/40 px-3 py-1.5 text-xs text-muted-foreground transition-colors hover:border-border/60 hover:text-foreground"
                 >
                   {p.length > 60 ? p.slice(0, 60) + '…' : p}
                 </button>
@@ -130,7 +130,7 @@ export function GenerateView() {
           <button
             onClick={generate}
             disabled={!prompt.trim() || stage === 'generating'}
-            className="group relative mt-2 flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-gradient-to-r from-pulse to-pulse-glow px-4 py-2.5 text-sm font-medium text-white shadow-lg disabled:opacity-50"
+            className="group relative mt-2 flex items-center justify-center gap-2 overflow-hidden rounded-xl bg-foreground px-4 py-2.5 text-sm font-medium text-background shadow-lg disabled:opacity-50"
           >
             <span className="relative z-10 flex items-center gap-2">
               <Wand2 className="h-4 w-4" />
@@ -147,7 +147,7 @@ export function GenerateView() {
               Output
             </span>
             {stage === 'done' && (
-              <span className="flex items-center gap-1 text-[10px] font-medium text-emerald-400">
+              <span className="flex items-center gap-1 text-[10px] font-medium text-foreground">
                 <Check className="h-3 w-3" />
                 Complete
               </span>
@@ -190,7 +190,7 @@ export function GenerateView() {
                     className={cn(
                       'flex items-center gap-2 rounded-lg border p-2.5 text-xs transition-all',
                       progress >= step.at
-                        ? 'border-pulse/40 bg-pulse/5 text-foreground'
+                        ? 'border-border/60 bg-accent/40 text-foreground'
                         : 'border-border/40 text-muted-foreground/60'
                     )}
                   >
@@ -198,7 +198,7 @@ export function GenerateView() {
                       className={cn(
                         'grid h-5 w-5 place-items-center rounded-full text-[10px]',
                         progress >= step.at
-                          ? 'bg-gradient-to-br from-pulse to-pulse-glow text-white'
+                          ? 'bg-foreground text-background'
                           : 'bg-accent'
                       )}
                     >
@@ -209,7 +209,7 @@ export function GenerateView() {
                 ))}
                 <div className="mt-auto h-1.5 overflow-hidden rounded-full bg-accent">
                   <motion.div
-                    className="h-full rounded-full bg-gradient-to-r from-pulse to-pulse-glow"
+                    className="h-full rounded-full bg-foreground"
                     animate={{ width: `${progress}%` }}
                     transition={{ duration: 0.2 }}
                   />
@@ -252,11 +252,11 @@ function WebsitePreview() {
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-emerald-500 text-white shadow-lg"
+        className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-foreground text-background shadow-lg"
       >
         <Check className="h-4 w-4" />
       </motion.div>
-      <div className="mb-4 h-8 w-32 rounded-md bg-gradient-to-r from-pulse to-pulse-glow" />
+      <div className="mb-4 h-8 w-32 rounded-md bg-foreground" />
       <div className="mb-2 h-6 w-3/4 rounded bg-foreground/80" />
       <div className="mb-4 h-6 w-1/2 rounded bg-foreground/40" />
       <div className="mb-4 flex gap-2">
@@ -266,7 +266,7 @@ function WebsitePreview() {
       <div className="grid grid-cols-3 gap-2">
         {[0, 1, 2].map((i) => (
           <div key={i} className="rounded border border-border/60 bg-card/60 p-2">
-            <div className="mb-1 h-4 w-4 rounded bg-pulse/40" />
+            <div className="mb-1 h-4 w-4 rounded bg-foreground/30" />
             <div className="mb-1 h-2 w-full rounded bg-foreground/30" />
             <div className="h-2 w-2/3 rounded bg-foreground/20" />
           </div>
@@ -282,22 +282,22 @@ function CodePreview() {
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-emerald-500 text-white shadow-lg"
+        className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-foreground text-background shadow-lg"
       >
         <Check className="h-4 w-4" />
       </motion.div>
       <div className="text-muted-foreground">{`// app/api/stripe/webhook/route.ts`}</div>
-      <div><span className="text-purple-400">import</span> <span className="text-sky-300">Stripe</span> <span className="text-purple-400">from</span> <span className="text-amber-300">&apos;stripe&apos;</span>;</div>
-      <div><span className="text-purple-400">import</span> {'{'} <span className="text-sky-300">headers</span> {'}'} <span className="text-purple-400">from</span> <span className="text-amber-300">&apos;next/headers&apos;</span>;</div>
-      <div className="mt-2"><span className="text-purple-400">const</span> <span className="text-sky-300">stripe</span> = <span className="text-purple-400">new</span> <span className="text-emerald-300">Stripe</span>(process.env.<span className="text-sky-300">STRIPE_KEY</span>!);</div>
-      <div className="mt-2"><span className="text-purple-400">export async function</span> <span className="text-yellow-200">POST</span>(req: <span className="text-sky-300">Request</span>) {'{'}</div>
+      <div><span className="text-purple-400">import</span> <span className="text-foreground/80">Stripe</span> <span className="text-purple-400">from</span> <span className="text-foreground/80">&apos;stripe&apos;</span>;</div>
+      <div><span className="text-purple-400">import</span> {'{'} <span className="text-foreground/80">headers</span> {'}'} <span className="text-purple-400">from</span> <span className="text-foreground/80">&apos;next/headers&apos;</span>;</div>
+      <div className="mt-2"><span className="text-purple-400">const</span> <span className="text-foreground/80">stripe</span> = <span className="text-purple-400">new</span> <span className="text-emerald-300">Stripe</span>(process.env.<span className="text-foreground/80">STRIPE_KEY</span>!);</div>
+      <div className="mt-2"><span className="text-purple-400">export async function</span> <span className="text-yellow-200">POST</span>(req: <span className="text-foreground/80">Request</span>) {'{'}</div>
       <div className="pl-4"><span className="text-purple-400">const</span> body = <span className="text-purple-400">await</span> req.<span className="text-yellow-200">text</span>();</div>
-      <div className="pl-4"><span className="text-purple-400">const</span> sig = <span className="text-sky-300">headers</span>().<span className="text-yellow-200">get</span>(<span className="text-amber-300">&apos;stripe-signature&apos;</span>)!;</div>
+      <div className="pl-4"><span className="text-purple-400">const</span> sig = <span className="text-foreground/80">headers</span>().<span className="text-yellow-200">get</span>(<span className="text-foreground/80">&apos;stripe-signature&apos;</span>)!;</div>
       <div className="pl-4"><span className="text-purple-400">try</span> {'{'}</div>
       <div className="pl-8"><span className="text-purple-400">const</span> event = stripe.webhooks.<span className="text-yellow-200">constructEvent</span>(body, sig, secret);</div>
-      <div className="pl-8"><span className="text-purple-400">return</span> <span className="text-sky-300">Response</span>.<span className="text-yellow-200">json</span>({'{'} ok: <span className="text-purple-400">true</span> {'}'});</div>
+      <div className="pl-8"><span className="text-purple-400">return</span> <span className="text-foreground/80">Response</span>.<span className="text-yellow-200">json</span>({'{'} ok: <span className="text-purple-400">true</span> {'}'});</div>
       <div className="pl-4">{'}'} <span className="text-purple-400">catch</span> {'{'}</div>
-      <div className="pl-8"><span className="text-purple-400">return</span> <span className="text-sky-300">Response</span>.<span className="text-yellow-200">json</span>({'{'} error: <span className="text-amber-300">&apos;bad sig&apos;</span> {'}'}, {'{'} status: <span className="text-pink-400">400</span> {'}'});</div>
+      <div className="pl-8"><span className="text-purple-400">return</span> <span className="text-foreground/80">Response</span>.<span className="text-yellow-200">json</span>({'{'} error: <span className="text-foreground/80">&apos;bad sig&apos;</span> {'}'}, {'{'} status: <span className="text-pink-400">400</span> {'}'});</div>
       <div className="pl-4">{'}'}</div>
       <div>{'}'}</div>
     </div>
@@ -312,20 +312,20 @@ function ImagePreview() {
         animate={{ opacity: 1, scale: 1 }}
         className="relative h-48 w-48"
       >
-        <div className="absolute inset-0 rounded-full bg-gradient-to-br from-pulse via-pulse-glow to-purple-700 blur-xl opacity-70" />
+        <div className="absolute inset-0 rounded-full bg-foreground/30 blur-xl opacity-70" />
         <div
           className="relative h-48 w-48 rounded-full"
           style={{
             background:
-              'radial-gradient(circle at 30% 25%, oklch(0.9 0.04 295), var(--pulse-glow) 35%, var(--pulse) 70%, oklch(0.3 0.15 290) 100%)',
-            boxShadow: 'inset -16px -16px 40px rgba(0,0,0,0.4), 0 24px 60px -20px var(--pulse)',
+              'radial-gradient(circle at 30% 25%, oklch(1 0 0), oklch(0.9 0 0) 35%, oklch(0.6 0 0) 70%, oklch(0.3 0 0) 100%)',
+            boxShadow: 'inset -16px -16px 40px rgba(0,0,0,0.4), 0 24px 60px -20px var(--foreground)',
           }}
         />
       </motion.div>
       <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-emerald-500 text-white shadow-lg"
+        className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-foreground text-background shadow-lg"
       >
         <Check className="h-4 w-4" />
       </motion.div>

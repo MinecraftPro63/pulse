@@ -35,6 +35,7 @@ const PAGE_TITLES: Record<DashboardPage, string> = {
 export default function Home() {
   const [view, setView] = React.useState<View>('landing')
   const [activePage, setActivePage] = React.useState<DashboardPage>('chat')
+  const [activeThread, setActiveThread] = React.useState<string>('t1')
   const [mobileSidebarOpen, setMobileSidebarOpen] = React.useState(false)
 
   // Sync URL hash so the user can deep-link
@@ -55,6 +56,20 @@ export default function Home() {
     setView('landing')
     window.history.replaceState(null, '', '#')
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+  }, [])
+
+  const handleNavigate = React.useCallback((id: string) => {
+    setActivePage(id as DashboardPage)
+  }, [])
+
+  const handleThreadSelect = React.useCallback((threadId: string) => {
+    setActiveThread(threadId)
+    setActivePage('chat')
+  }, [])
+
+  const handleNewChat = React.useCallback(() => {
+    setActivePage('chat')
+    // Optionally reset to a fresh thread — for now just go to chat
   }, [])
 
   return (
@@ -93,7 +108,10 @@ export default function Home() {
           >
             <Sidebar
               active={activePage}
-              onNavigate={(id) => setActivePage(id as DashboardPage)}
+              activeThread={activeThread}
+              onNavigate={handleNavigate}
+              onThreadSelect={handleThreadSelect}
+              onNewChat={handleNewChat}
               onExit={exitToLanding}
               mobileOpen={mobileSidebarOpen}
               onMobileOpenChange={setMobileSidebarOpen}
@@ -107,14 +125,14 @@ export default function Home() {
               <div className="flex-1 overflow-y-auto">
                 <AnimatePresence mode="wait">
                   <motion.div
-                    key={activePage}
+                    key={activePage + '-' + activeThread}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -10 }}
                     transition={{ duration: 0.25 }}
                     className="h-full"
                   >
-                    {activePage === 'chat' && <ChatView />}
+                    {activePage === 'chat' && <ChatView activeThread={activeThread} />}
                     {activePage === 'files' && <FilesView />}
                     {activePage === 'search' && <SearchView />}
                     {activePage === 'generate' && <GenerateView />}

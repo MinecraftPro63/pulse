@@ -83,7 +83,7 @@ function Field({ label, value, type = 'text' }: { label: string; value: string; 
       <input
         type={type}
         defaultValue={value}
-        className="w-full rounded-lg border border-border/60 bg-background/60 px-3 py-2 text-sm outline-none focus:border-pulse/50"
+        className="w-full rounded-lg border border-border/60 bg-background/60 px-3 py-2 text-sm outline-none focus:border-border/60"
       />
     </div>
   )
@@ -98,7 +98,7 @@ function Toggle({ defaultOn = false, label }: { defaultOn?: boolean; label: stri
         onClick={() => setOn(!on)}
         className={cn(
           'relative h-6 w-11 rounded-full transition-colors',
-          on ? 'bg-gradient-to-r from-pulse to-pulse-glow' : 'bg-accent'
+          on ? 'bg-foreground' : 'bg-accent'
         )}
       >
         <motion.span
@@ -120,7 +120,7 @@ function ProfileSection() {
       <Card title="Profile" desc="Update your personal information and avatar.">
         <div className="mb-5 flex items-center gap-4">
           <div
-            className="grid h-16 w-16 place-items-center rounded-full text-lg font-semibold text-white"
+            className="grid h-16 w-16 place-items-center rounded-full text-lg font-semibold text-background"
             style={{
               background: 'linear-gradient(135deg, var(--pulse), var(--pulse-glow))',
             }}
@@ -144,7 +144,7 @@ function ProfileSection() {
           <button className="rounded-lg border border-border/60 bg-background/60 px-4 py-2 text-xs font-medium hover:bg-accent">
             Cancel
           </button>
-          <button className="rounded-lg bg-gradient-to-r from-pulse to-pulse-glow px-4 py-2 text-xs font-medium text-white shadow-lg">
+          <button className="rounded-lg bg-foreground px-4 py-2 text-xs font-medium text-background shadow-lg">
             Save changes
           </button>
         </div>
@@ -178,15 +178,15 @@ function SecuritySection() {
           <Field label="Confirm new password" value="" type="password" />
         </div>
         <div className="mt-4 flex justify-end">
-          <button className="rounded-lg bg-gradient-to-r from-pulse to-pulse-glow px-4 py-2 text-xs font-medium text-white shadow-lg">
+          <button className="rounded-lg bg-foreground px-4 py-2 text-xs font-medium text-background shadow-lg">
             Update password
           </button>
         </div>
       </Card>
       <Card title="Two-factor authentication" desc="Add an extra layer of security to your account.">
-        <div className="flex items-center justify-between rounded-lg border border-emerald-500/30 bg-emerald-500/5 p-3">
+        <div className="flex items-center justify-between rounded-lg border border-foreground/30 bg-foreground/5 p-3">
           <div className="flex items-center gap-2">
-            <Check className="h-4 w-4 text-emerald-400" />
+            <Check className="h-4 w-4 text-foreground" />
             <span className="text-sm font-medium">2FA enabled</span>
           </div>
           <button className="rounded-lg border border-border/60 bg-background/60 px-3 py-1.5 text-xs hover:bg-accent">
@@ -206,7 +206,7 @@ function SecuritySection() {
                 <div className="text-[10px] text-muted-foreground">{session.location}</div>
               </div>
               {session.current ? (
-                <span className="rounded-full bg-emerald-500/15 px-2 py-0.5 text-[10px] font-medium text-emerald-400">
+                <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-medium text-foreground">
                   Current
                 </span>
               ) : (
@@ -245,7 +245,7 @@ function ApiSection() {
           </div>
         ))}
       </div>
-      <button className="mt-4 rounded-lg bg-gradient-to-r from-pulse to-pulse-glow px-4 py-2 text-xs font-medium text-white shadow-lg">
+      <button className="mt-4 rounded-lg bg-foreground px-4 py-2 text-xs font-medium text-background shadow-lg">
         Generate new key
       </button>
     </Card>
@@ -256,12 +256,12 @@ function BillingSection() {
   return (
     <>
       <Card title="Current plan" desc="You are on the Pro plan, billed annually.">
-        <div className="rounded-xl border border-pulse/30 bg-gradient-to-br from-pulse/10 to-transparent p-4">
+        <div className="rounded-xl border border-border/60 bg-gradient-to-br from-foreground/5 to-transparent p-4">
           <div className="flex items-start justify-between">
             <div>
               <div className="flex items-center gap-2">
                 <span className="text-lg font-semibold">Pro</span>
-                <span className="rounded-full bg-pulse/15 px-2 py-0.5 text-[10px] font-medium text-pulse">
+                <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-medium text-foreground">
                   Active
                 </span>
               </div>
@@ -273,7 +273,7 @@ function BillingSection() {
             </div>
           </div>
           <div className="mt-4 flex gap-2">
-            <button className="flex-1 rounded-lg bg-gradient-to-r from-pulse to-pulse-glow py-2 text-xs font-medium text-white shadow-lg">
+            <button className="flex-1 rounded-lg bg-foreground py-2 text-xs font-medium text-background shadow-lg">
               Upgrade to Enterprise
             </button>
             <button className="rounded-lg border border-border/60 bg-background/60 px-4 py-2 text-xs font-medium hover:bg-accent">
@@ -303,7 +303,7 @@ function BillingSection() {
                 <div
                   className={cn(
                     'h-full rounded-full',
-                    u.pct > 80 ? 'bg-amber-500' : 'bg-gradient-to-r from-pulse to-pulse-glow'
+                    u.pct > 80 ? 'bg-foreground/60' : 'bg-foreground'
                   )}
                   style={{ width: u.pct ? `${u.pct}%` : '8%' }}
                 />
@@ -324,7 +324,7 @@ function WorkspaceSection() {
         <Field label="Workspace URL" value="app.pulse.ai/pulse-hq" />
         <div>
           <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Default model</label>
-          <select className="w-full rounded-lg border border-border/60 bg-background/60 px-3 py-2 text-sm outline-none focus:border-pulse/50">
+          <select className="w-full rounded-lg border border-border/60 bg-background/60 px-3 py-2 text-sm outline-none focus:border-border/60">
             <option>GPT-class (recommended)</option>
             <option>Claude-class</option>
             <option>Gemini-class</option>

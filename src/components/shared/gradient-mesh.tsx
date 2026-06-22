@@ -26,7 +26,7 @@ export function GradientMesh({ className, variant = 'hero' }: GradientMeshProps)
             className="absolute -top-32 -left-24 h-[480px] w-[480px] rounded-full blur-[120px]"
             style={{
               background:
-                'radial-gradient(circle, color-mix(in oklch, var(--pulse) 35%, transparent), transparent 70%)',
+                'radial-gradient(circle, color-mix(in oklch, var(--foreground) 12%, transparent), transparent 70%)',
             }}
             animate={{ x: [0, 60, 0], y: [0, 40, 0], scale: [1, 1.15, 1] }}
             transition={{ duration: 18, repeat: Infinity, ease: 'easeInOut' }}
@@ -35,7 +35,7 @@ export function GradientMesh({ className, variant = 'hero' }: GradientMeshProps)
             className="absolute top-20 -right-32 h-[520px] w-[520px] rounded-full blur-[120px]"
             style={{
               background:
-                'radial-gradient(circle, color-mix(in oklch, var(--pulse-glow) 28%, transparent), transparent 70%)',
+                'radial-gradient(circle, color-mix(in oklch, var(--foreground) 8%, transparent), transparent 70%)',
             }}
             animate={{ x: [0, -50, 0], y: [0, 60, 0], scale: [1, 1.1, 1] }}
             transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
@@ -44,7 +44,7 @@ export function GradientMesh({ className, variant = 'hero' }: GradientMeshProps)
             className="absolute -bottom-32 left-1/3 h-[420px] w-[420px] rounded-full blur-[120px]"
             style={{
               background:
-                'radial-gradient(circle, color-mix(in oklch, oklch(0.6 0.18 200) 25%, transparent), transparent 70%)',
+                'radial-gradient(circle, color-mix(in oklch, var(--foreground) 6%, transparent), transparent 70%)',
             }}
             animate={{ x: [0, 40, 0], y: [0, -30, 0], scale: [1, 1.2, 1] }}
             transition={{ duration: 20, repeat: Infinity, ease: 'easeInOut' }}

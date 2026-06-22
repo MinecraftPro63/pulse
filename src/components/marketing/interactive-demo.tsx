@@ -44,14 +44,14 @@ export function InteractiveDemo() {
               className={cn(
                 'relative flex items-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition-colors',
                 active === tab.id
-                  ? 'text-white'
+                  ? 'text-background'
                   : 'text-muted-foreground hover:text-foreground'
               )}
             >
               {active === tab.id && (
                 <motion.div
                   layoutId="demo-tab-bg"
-                  className="absolute inset-0 rounded-full bg-gradient-to-r from-pulse to-pulse-glow shadow-lg"
+                  className="absolute inset-0 rounded-full bg-foreground shadow-lg"
                   transition={{ type: 'spring', stiffness: 280, damping: 28 }}
                 />
               )}
@@ -150,7 +150,7 @@ function ChatDemo() {
               className={cn(
                 'max-w-[80%] whitespace-pre-line rounded-2xl px-4 py-2.5 text-sm',
                 msg.role === 'user'
-                  ? 'rounded-tr-sm bg-gradient-to-br from-pulse to-pulse-glow text-white shadow-lg'
+                  ? 'rounded-tr-sm bg-foreground text-background shadow-lg'
                   : 'rounded-tl-sm border border-border/60 bg-background/60'
               )}
             >
@@ -188,7 +188,7 @@ function ChatDemo() {
           />
           <button
             onClick={send}
-            className="grid h-8 w-8 place-items-center rounded-lg bg-gradient-to-r from-pulse to-pulse-glow text-white"
+            className="grid h-8 w-8 place-items-center rounded-lg bg-foreground text-background"
           >
             <Send className="h-3.5 w-3.5" />
           </button>
@@ -226,7 +226,7 @@ function FilesDemo() {
         className={cn(
           'relative grid place-items-center rounded-2xl border-2 border-dashed p-8 text-center transition-all',
           dragOver
-            ? 'border-pulse bg-pulse/5'
+            ? 'border-foreground/40 bg-accent/40'
             : 'border-border/60 bg-background/40'
         )}
       >
@@ -234,8 +234,8 @@ function FilesDemo() {
           animate={dragOver ? { scale: 1.05 } : { scale: 1 }}
           className="flex flex-col items-center gap-3"
         >
-          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-pulse to-pulse-glow shadow-lg">
-            <FileUp className="h-6 w-6 text-white" />
+          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-foreground shadow-lg">
+            <FileUp className="h-6 w-6 text-background" />
           </div>
           <div>
             <p className="text-base font-semibold">Drop anything here</p>
@@ -269,8 +269,8 @@ function FilesDemo() {
               transition={{ duration: 0.3, delay: i * 0.05 }}
               className="flex items-center gap-2.5 rounded-lg border border-border/50 bg-card/40 p-2.5"
             >
-              <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-pulse/15">
-                <Check className="h-3.5 w-3.5 text-pulse" />
+              <div className="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-accent">
+                <Check className="h-3.5 w-3.5 text-foreground" />
               </div>
               <span className="flex-1 truncate text-xs">{file}</span>
               <span className="text-[10px] text-muted-foreground">
@@ -330,13 +330,13 @@ function GenerateDemo() {
         <textarea
           value={prompt}
           onChange={(e) => setPrompt(e.target.value)}
-          className="min-h-[140px] flex-1 resize-none rounded-xl border border-border/60 bg-background/60 p-3 text-sm outline-none focus:border-pulse/50"
+          className="min-h-[140px] flex-1 resize-none rounded-xl border border-border/60 bg-background/60 p-3 text-sm outline-none focus:border-border/60"
           placeholder="e.g. A dark SaaS landing page for…"
         />
         <button
           onClick={generate}
           disabled={stage === 'generating'}
-          className="flex items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-pulse to-pulse-glow px-4 py-2.5 text-sm font-medium text-white shadow-lg disabled:opacity-60"
+          className="flex items-center justify-center gap-2 rounded-xl bg-foreground px-4 py-2.5 text-sm font-medium text-background shadow-lg disabled:opacity-60"
         >
           {stage === 'generating' ? (
             <>Generating… {progress}%</>
@@ -372,7 +372,7 @@ function GenerateDemo() {
                 className={cn(
                   'flex items-center gap-2 rounded-lg border p-2 text-xs transition-all',
                   progress >= step.at
-                    ? 'border-pulse/40 bg-pulse/5 text-foreground'
+                    ? 'border-border/60 bg-accent/40 text-foreground'
                     : 'border-border/40 text-muted-foreground/60'
                 )}
               >
@@ -380,7 +380,7 @@ function GenerateDemo() {
                   className={cn(
                     'grid h-5 w-5 place-items-center rounded-full text-[10px]',
                     progress >= step.at
-                      ? 'bg-gradient-to-br from-pulse to-pulse-glow text-white'
+                      ? 'bg-foreground text-background'
                       : 'bg-accent'
                   )}
                 >
@@ -391,7 +391,7 @@ function GenerateDemo() {
             ))}
             <div className="mt-auto h-1.5 overflow-hidden rounded-full bg-accent">
               <motion.div
-                className="h-full rounded-full bg-gradient-to-r from-pulse to-pulse-glow"
+                className="h-full rounded-full bg-foreground"
                 animate={{ width: `${progress}%` }}
                 transition={{ duration: 0.2 }}
               />
@@ -408,7 +408,7 @@ function GenerateDemo() {
             <div className="relative flex-1 overflow-hidden rounded-lg border border-border/60 bg-background">
               {/* Fake website preview */}
               <div className="absolute inset-0 bg-gradient-to-br from-background via-card to-background p-4">
-                <div className="mb-3 h-8 w-32 rounded-md bg-gradient-to-r from-pulse to-pulse-glow" />
+                <div className="mb-3 h-8 w-32 rounded-md bg-foreground" />
                 <div className="mb-2 h-6 w-3/4 rounded bg-foreground/80" />
                 <div className="mb-4 h-6 w-1/2 rounded bg-foreground/40" />
                 <div className="mb-3 flex gap-2">
@@ -421,7 +421,7 @@ function GenerateDemo() {
                       key={i}
                       className="rounded border border-border/60 bg-card/60 p-2"
                     >
-                      <div className="mb-1 h-4 w-4 rounded bg-pulse/40" />
+                      <div className="mb-1 h-4 w-4 rounded bg-foreground/30" />
                       <div className="mb-1 h-2 w-full rounded bg-foreground/30" />
                       <div className="h-2 w-2/3 rounded bg-foreground/20" />
                     </div>
@@ -433,7 +433,7 @@ function GenerateDemo() {
                 initial={{ scale: 0, rotate: -180 }}
                 animate={{ scale: 1, rotate: 0 }}
                 transition={{ type: 'spring', stiffness: 200, damping: 12 }}
-                className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-emerald-500 text-white shadow-lg"
+                className="absolute right-3 top-3 grid h-7 w-7 place-items-center rounded-full bg-foreground text-background shadow-lg"
               >
                 <Check className="h-4 w-4" />
               </motion.div>

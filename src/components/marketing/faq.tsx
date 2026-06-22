@@ -37,7 +37,7 @@ export function FAQ() {
                 className={cn(
                   'overflow-hidden rounded-2xl border transition-colors',
                   isOpen
-                    ? 'border-pulse/40 bg-card'
+                    ? 'border-border/60 bg-card'
                     : 'border-border/60 bg-card/40 hover:border-border'
                 )}
               >
@@ -59,7 +59,7 @@ export function FAQ() {
                     className={cn(
                       'grid h-7 w-7 shrink-0 place-items-center rounded-full',
                       isOpen
-                        ? 'bg-gradient-to-br from-pulse to-pulse-glow text-white'
+                        ? 'bg-foreground text-background'
                         : 'bg-accent text-muted-foreground'
                     )}
                   >
@@ -99,7 +99,7 @@ export function FAQ() {
           </p>
           <a
             href="#"
-            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-gradient-to-r from-pulse to-pulse-glow px-4 py-2 text-sm font-medium text-white shadow-lg"
+            className="mt-4 inline-flex items-center gap-1.5 rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background shadow-lg"
           >
             Contact sales
           </a>

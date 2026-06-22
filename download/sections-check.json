@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Features grid: 1) Yes, black & white. 2) Clean, structured layout with clear feature icons and labels.  \nWorkflow visualization: 1) Yes, black & white. 2) Intuitive step-by-step flow with distinct agent roles.  \nPricing: 1) Yes, black & white. 2) Clear, benefit-focused messaging with simple plan toggle.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782162502,
+  "id": "202606230508189102a89a8a394550",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202606230508189102a89a8a394550",
+  "usage": {
+    "completion_tokens": 82,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 2963,
+    "prompt_tokens_details": {
+      "cached_tokens": 6
+    },
+    "total_tokens": 3045
+  }
+}

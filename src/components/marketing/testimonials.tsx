@@ -52,17 +52,17 @@ export function Testimonials() {
                 transition={{ duration: 0.6, delay: i * 0.08 }}
                 className={cn(
                   'relative flex flex-col rounded-2xl border border-border/60 bg-card/60 p-6 backdrop-blur-sm',
-                  i === 0 && 'md:scale-105 md:shadow-[0_0_50px_-20px_color-mix(in_oklch,var(--pulse)_50%,transparent)]'
+                  i === 0 && 'md:scale-105 md:'
                 )}
               >
-                <Quote className="mb-4 h-7 w-7 text-pulse" />
+                <Quote className="mb-4 h-7 w-7 text-foreground" />
                 <p className="flex-1 text-sm leading-relaxed text-foreground/90">
                   &ldquo;{testimonial.quote}&rdquo;
                 </p>
 
                 <div className="mt-6 flex items-center gap-3 border-t border-border/40 pt-4">
                   <div
-                    className="grid h-10 w-10 place-items-center rounded-full text-sm font-semibold text-white shadow-md"
+                    className="grid h-10 w-10 place-items-center rounded-full text-sm font-semibold text-background shadow-md"
                     style={{
                       background:
                         'linear-gradient(135deg, var(--pulse), var(--pulse-glow))',
@@ -91,7 +91,7 @@ export function Testimonials() {
               className={cn(
                 'h-1.5 rounded-full transition-all',
                 i === active
-                  ? 'w-6 bg-gradient-to-r from-pulse to-pulse-glow'
+                  ? 'w-6 bg-foreground'
                   : 'w-1.5 bg-muted-foreground/40 hover:bg-muted-foreground/70'
               )}
               aria-label={`Go to testimonial ${i + 1}`}

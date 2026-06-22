@@ -57,7 +57,7 @@ export function Footer({ onLaunchApp }: FooterProps) {
               <Button
                 size="lg"
                 onClick={onLaunchApp}
-                className="group relative h-12 overflow-hidden bg-gradient-to-r from-pulse to-pulse-glow px-7 text-base text-white shadow-[0_0_36px_-8px_color-mix(in_oklch,var(--pulse)_75%,transparent)]"
+                className="group relative h-12 overflow-hidden bg-foreground px-7 text-base text-background transition-opacity hover:opacity-90"
               >
                 <span className="relative z-10 flex items-center gap-2">
                   Launch App
@@ -103,7 +103,7 @@ export function Footer({ onLaunchApp }: FooterProps) {
                 />
                 <button
                   type="submit"
-                  className="grid h-8 w-8 place-items-center rounded-md bg-gradient-to-r from-pulse to-pulse-glow text-white"
+                  className="grid h-8 w-8 place-items-center rounded-md bg-foreground text-background"
                   aria-label="Subscribe"
                 >
                   <Send className="h-3.5 w-3.5" />
@@ -113,7 +113,7 @@ export function Footer({ onLaunchApp }: FooterProps) {
                 <motion.p
                   initial={{ opacity: 0, y: -5 }}
                   animate={{ opacity: 1, y: 0 }}
-                  className="mt-2 text-xs text-emerald-400"
+                  className="mt-2 text-xs text-foreground"
                 >
                   ✓ You&apos;re on the list. Welcome to the pulse.
                 </motion.p>
@@ -126,7 +126,7 @@ export function Footer({ onLaunchApp }: FooterProps) {
                 <a
                   key={i}
                   href="#"
-                  className="grid h-9 w-9 place-items-center rounded-lg border border-border/60 bg-card/40 text-muted-foreground transition-all hover:border-pulse/50 hover:text-pulse"
+                  className="grid h-9 w-9 place-items-center rounded-lg border border-border/60 bg-card/40 text-muted-foreground transition-all hover:border-border/60 hover:text-foreground"
                   aria-label="Social link"
                 >
                   <Icon className="h-4 w-4" />
@@ -166,7 +166,7 @@ export function Footer({ onLaunchApp }: FooterProps) {
           </p>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <span className="flex items-center gap-1.5">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span className="h-1.5 w-1.5 rounded-full bg-foreground" />
               All systems operational
             </span>
             <span className="text-border">·</span>

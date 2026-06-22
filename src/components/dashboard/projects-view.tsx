@@ -7,10 +7,10 @@ import { PROJECTS, type Project } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 
 const STATUS_STYLES: Record<Project['status'], { label: string; color: string; dot: string }> = {
-  active: { label: 'Active', color: 'bg-pulse/15 text-pulse', dot: 'bg-pulse' },
-  review: { label: 'In review', color: 'bg-amber-500/15 text-amber-300', dot: 'bg-amber-400' },
-  shipped: { label: 'Shipped', color: 'bg-emerald-500/15 text-emerald-300', dot: 'bg-emerald-400' },
-  planning: { label: 'Planning', color: 'bg-sky-500/15 text-sky-300', dot: 'bg-sky-400' },
+  active: { label: 'Active', color: 'bg-accent text-foreground', dot: 'bg-foreground' },
+  review: { label: 'In review', color: 'bg-accent/70 text-foreground/90', dot: 'bg-foreground/70' },
+  shipped: { label: 'Shipped', color: 'bg-accent/50 text-foreground/80', dot: 'bg-foreground/50' },
+  planning: { label: 'Planning', color: 'bg-accent/30 text-foreground/60', dot: 'bg-foreground/30' },
 }
 
 export function ProjectsView() {
@@ -46,7 +46,7 @@ export function ProjectsView() {
               Board
             </button>
           </div>
-          <button className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-pulse to-pulse-glow px-4 py-2 text-sm font-medium text-white shadow-lg">
+          <button className="flex items-center gap-2 rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background shadow-lg">
             <Plus className="h-4 w-4" />
             New project
           </button>
@@ -70,7 +70,7 @@ export function ProjectsView() {
           >
             <div className="text-xs text-muted-foreground">{stat.label}</div>
             <div className="mt-1 text-2xl font-semibold">{stat.value}</div>
-            <div className="mt-1 text-[10px] text-emerald-400">{stat.change}</div>
+            <div className="mt-1 text-[10px] text-foreground">{stat.change}</div>
           </motion.div>
         ))}
       </div>
@@ -115,7 +115,7 @@ export function ProjectsView() {
                           {Array.from({ length: p.members }).map((_, j) => (
                             <div
                               key={j}
-                              className="h-5 w-5 rounded-full border-2 border-card bg-gradient-to-br from-pulse to-pulse-glow"
+                              className="h-5 w-5 rounded-full border-2 border-card bg-foreground"
                             />
                           ))}
                         </div>
@@ -140,10 +140,10 @@ function ProjectCard({ project, delay }: { project: Project; delay: number }) {
       initial={{ opacity: 0, y: 20 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.5, delay }}
-      className="group rounded-2xl border border-border/60 bg-card/40 p-5 transition-all hover:border-pulse/40 hover:bg-card/80 hover:shadow-[0_0_40px_-16px_color-mix(in_oklch,var(--pulse)_50%,transparent)]"
+      className="group rounded-2xl border border-border/60 bg-card/40 p-5 transition-all hover:border-border/60 hover:bg-card/80 hover:"
     >
       <div className="mb-3 flex items-start justify-between">
-        <div className="grid h-10 w-10 place-items-center rounded-xl bg-gradient-to-br from-pulse/20 to-pulse-glow/20 text-pulse">
+        <div className="grid h-10 w-10 place-items-center rounded-xl bg-accent text-foreground">
           <KanbanSquare className="h-5 w-5" />
         </div>
         <button className="rounded-md p-1 text-muted-foreground opacity-0 transition-opacity hover:bg-accent group-hover:opacity-100">
@@ -169,7 +169,7 @@ function ProjectCard({ project, delay }: { project: Project; delay: number }) {
         </div>
         <div className="h-1.5 overflow-hidden rounded-full bg-accent">
           <motion.div
-            className="h-full rounded-full bg-gradient-to-r from-pulse to-pulse-glow"
+            className="h-full rounded-full bg-foreground"
             initial={{ width: 0 }}
             animate={{ width: `${project.progress}%` }}
             transition={{ duration: 0.8, delay: delay + 0.2 }}

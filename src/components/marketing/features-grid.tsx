@@ -7,24 +7,24 @@ import { cn } from '@/lib/utils'
 
 const ACCENT_STYLES: Record<string, { bg: string; ring: string; text: string }> = {
   pulse: {
-    bg: 'bg-pulse/10',
-    ring: 'ring-pulse/20',
-    text: 'text-pulse',
+    bg: 'bg-accent',
+    ring: 'ring-border/60',
+    text: 'text-foreground',
   },
   blue: {
-    bg: 'bg-sky-500/10',
-    ring: 'ring-sky-500/20',
-    text: 'text-sky-400',
+    bg: 'bg-accent/80',
+    ring: 'ring-border/60',
+    text: 'text-foreground/90',
   },
   cyan: {
-    bg: 'bg-cyan-500/10',
-    ring: 'ring-cyan-500/20',
-    text: 'text-cyan-400',
+    bg: 'bg-accent/60',
+    ring: 'ring-border/60',
+    text: 'text-foreground/80',
   },
   green: {
-    bg: 'bg-emerald-500/10',
-    ring: 'ring-emerald-500/20',
-    text: 'text-emerald-400',
+    bg: 'bg-accent/40',
+    ring: 'ring-border/60',
+    text: 'text-foreground/70',
   },
 }
 

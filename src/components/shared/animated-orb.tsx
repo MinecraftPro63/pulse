@@ -10,7 +10,7 @@ interface AnimatedOrbProps {
 
 /**
  * A 3D-feeling gradient orb that pulses and rotates.
- * Built from layered radial gradients + conic shimmer + blur halo.
+ * B&W version: white sphere on dark background with subtle gray halo.
  */
 export function AnimatedOrb({ className, size = 240 }: AnimatedOrbProps) {
   return (
@@ -23,11 +23,11 @@ export function AnimatedOrb({ className, size = 240 }: AnimatedOrbProps) {
         className="absolute inset-0 rounded-full blur-3xl"
         style={{
           background:
-            'radial-gradient(circle, color-mix(in oklch, var(--pulse) 60%, transparent) 0%, transparent 70%)',
+            'radial-gradient(circle, color-mix(in oklch, var(--foreground) 25%, transparent) 0%, transparent 70%)',
         }}
         animate={{
           scale: [1, 1.15, 1],
-          opacity: [0.55, 0.8, 0.55],
+          opacity: [0.4, 0.6, 0.4],
         }}
         transition={{
           duration: 5,
@@ -38,11 +38,11 @@ export function AnimatedOrb({ className, size = 240 }: AnimatedOrbProps) {
 
       {/* Slow-spinning conic shimmer */}
       <motion.div
-        className="absolute rounded-full opacity-60"
+        className="absolute rounded-full opacity-40"
         style={{
           inset: '8%',
           background:
-            'conic-gradient(from 0deg, transparent 0%, color-mix(in oklch, var(--pulse-glow) 80%, transparent) 25%, transparent 50%, color-mix(in oklch, var(--pulse) 60%, transparent) 75%, transparent 100%)',
+            'conic-gradient(from 0deg, transparent 0%, color-mix(in oklch, var(--foreground) 30%, transparent) 25%, transparent 50%, color-mix(in oklch, var(--foreground) 20%, transparent) 75%, transparent 100%)',
           filter: 'blur(14px)',
         }}
         animate={{ rotate: 360 }}
@@ -56,9 +56,9 @@ export function AnimatedOrb({ className, size = 240 }: AnimatedOrbProps) {
           width: '70%',
           height: '70%',
           background:
-            'radial-gradient(circle at 30% 25%, oklch(0.95 0.04 295) 0%, var(--pulse-glow) 35%, var(--pulse) 70%, oklch(0.35 0.18 290) 100%)',
+            'radial-gradient(circle at 30% 25%, oklch(1 0 0) 0%, oklch(0.92 0 0) 35%, oklch(0.7 0 0) 70%, oklch(0.35 0 0) 100%)',
           boxShadow:
-            'inset -16px -16px 40px rgba(0,0,0,0.45), inset 8px 8px 24px rgba(255,255,255,0.25), 0 24px 80px -20px color-mix(in oklch, var(--pulse) 70%, transparent)',
+            'inset -16px -16px 40px rgba(0,0,0,0.5), inset 8px 8px 24px rgba(255,255,255,0.3), 0 24px 80px -20px color-mix(in oklch, var(--foreground) 30%, transparent)',
         }}
         animate={{
           y: [0, -10, 0],
@@ -78,7 +78,7 @@ export function AnimatedOrb({ className, size = 240 }: AnimatedOrbProps) {
             width: '35%',
             height: '25%',
             background:
-              'radial-gradient(ellipse, rgba(255,255,255,0.85) 0%, transparent 70%)',
+              'radial-gradient(ellipse, rgba(255,255,255,0.95) 0%, transparent 70%)',
             filter: 'blur(6px)',
           }}
         />
@@ -92,7 +92,7 @@ export function AnimatedOrb({ className, size = 240 }: AnimatedOrbProps) {
             width: '60%',
             height: '15%',
             background:
-              'radial-gradient(ellipse, color-mix(in oklch, var(--pulse-glow) 70%, transparent) 0%, transparent 70%)',
+              'radial-gradient(ellipse, color-mix(in oklch, var(--foreground) 40%, transparent) 0%, transparent 70%)',
             filter: 'blur(8px)',
           }}
         />

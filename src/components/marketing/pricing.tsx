@@ -40,7 +40,7 @@ export function Pricing() {
             onClick={() => setAnnual(!annual)}
             className={cn(
               'relative h-7 w-12 rounded-full transition-colors',
-              annual ? 'bg-gradient-to-r from-pulse to-pulse-glow' : 'bg-accent'
+              annual ? 'bg-foreground' : 'bg-accent'
             )}
             aria-label="Toggle billing period"
           >
@@ -60,7 +60,7 @@ export function Pricing() {
             )}
           >
             Annual
-            <span className="ml-2 rounded-full bg-pulse/15 px-2 py-0.5 text-[10px] font-medium text-pulse">
+            <span className="ml-2 rounded-full bg-accent px-2 py-0.5 text-[10px] font-medium text-foreground">
               Save 20%
             </span>
           </span>
@@ -83,12 +83,12 @@ export function Pricing() {
                 className={cn(
                   'relative flex flex-col rounded-2xl border p-7',
                   isHighlight
-                    ? 'border-pulse/50 bg-card shadow-[0_0_60px_-20px_color-mix(in_oklch,var(--pulse)_60%,transparent)]'
+                    ? 'border-border/60 bg-card '
                     : 'border-border/60 bg-card/40'
                 )}
               >
                 {tier.badge && (
-                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-gradient-to-r from-pulse to-pulse-glow px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-white shadow-lg">
+                  <div className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-full bg-foreground px-3 py-1 text-[10px] font-semibold uppercase tracking-wider text-background shadow-lg">
                     {tier.badge}
                   </div>
                 )}
@@ -129,7 +129,7 @@ export function Pricing() {
                   className={cn(
                     'mb-6 w-full',
                     isHighlight
-                      ? 'bg-gradient-to-r from-pulse to-pulse-glow text-white shadow-lg'
+                      ? 'bg-foreground text-background shadow-lg'
                       : ''
                   )}
                   variant={isHighlight ? 'default' : 'outline'}
@@ -150,7 +150,7 @@ export function Pricing() {
                           'mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full',
                           feat.startsWith('Everything')
                             ? 'bg-foreground/10'
-                            : 'bg-pulse/15'
+                            : 'bg-accent'
                         )}
                       >
                         <Check
@@ -158,7 +158,7 @@ export function Pricing() {
                             'h-2.5 w-2.5',
                             feat.startsWith('Everything')
                               ? 'text-foreground'
-                              : 'text-pulse'
+                              : 'text-foreground'
                           )}
                         />
                       </span>

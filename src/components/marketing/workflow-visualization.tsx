@@ -42,7 +42,7 @@ export function WorkflowVisualization() {
           {/* Steps */}
           <div className="relative">
             {/* Connecting line */}
-            <div className="absolute left-7 top-7 bottom-7 w-px bg-gradient-to-b from-pulse/60 via-pulse/30 to-transparent" />
+            <div className="absolute left-7 top-7 bottom-7 w-px bg-gradient-to-b from-foreground/40 via-foreground/15 to-transparent" />
 
             <div className="space-y-3">
               {WORKFLOW_STEPS.map((step, i) => {
@@ -60,7 +60,7 @@ export function WorkflowVisualization() {
                     className={cn(
                       'group relative flex w-full items-center gap-4 rounded-2xl border p-4 text-left transition-all',
                       isActive
-                        ? 'border-pulse/40 bg-card shadow-[0_0_40px_-12px_color-mix(in_oklch,var(--pulse)_50%,transparent)]'
+                        ? 'border-border/60 bg-card shadow-[0_0_40px_-12px_color-mix(in_oklch,var(--pulse)_50%,transparent)]'
                         : 'border-border/60 bg-card/40 hover:border-border hover:bg-card/70'
                     )}
                   >
@@ -69,9 +69,9 @@ export function WorkflowVisualization() {
                       className={cn(
                         'relative z-10 grid h-12 w-12 shrink-0 place-items-center rounded-xl transition-all',
                         isActive
-                          ? 'bg-gradient-to-br from-pulse to-pulse-glow text-white shadow-lg'
+                          ? 'bg-foreground text-background shadow-lg'
                           : isPast
-                            ? 'bg-emerald-500/15 text-emerald-400'
+                            ? 'bg-accent text-foreground'
                             : 'bg-accent text-muted-foreground'
                       )}
                     >
@@ -79,7 +79,7 @@ export function WorkflowVisualization() {
                       {isActive && (
                         <motion.span
                           layoutId="step-glow"
-                          className="absolute -inset-1 -z-10 rounded-xl bg-pulse/30 blur-md"
+                          className="absolute -inset-1 -z-10 rounded-xl bg-foreground/10 blur-md"
                         />
                       )}
                     </div>
@@ -93,7 +93,7 @@ export function WorkflowVisualization() {
                           className={cn(
                             'rounded-full px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider',
                             isActive
-                              ? 'bg-pulse/15 text-pulse'
+                              ? 'bg-accent text-foreground'
                               : 'bg-accent text-muted-foreground'
                           )}
                         >
@@ -109,7 +109,7 @@ export function WorkflowVisualization() {
                       className={cn(
                         'h-4 w-4 shrink-0 transition-all',
                         isActive
-                          ? 'text-pulse translate-x-0 opacity-100'
+                          ? 'text-foreground translate-x-0 opacity-100'
                           : '-translate-x-2 text-muted-foreground/40 opacity-0 group-hover:translate-x-0 group-hover:opacity-100'
                       )}
                     />
@@ -141,8 +141,8 @@ export function WorkflowVisualization() {
                   <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
                     Agent activity
                   </span>
-                  <span className="flex items-center gap-1.5 text-[10px] font-medium text-emerald-400">
-                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-400" />
+                  <span className="flex items-center gap-1.5 text-[10px] font-medium text-foreground">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-foreground" />
                     Live
                   </span>
                 </div>
@@ -155,9 +155,9 @@ export function WorkflowVisualization() {
                   className="space-y-3"
                 >
                   <div className="flex items-center gap-3 rounded-xl border border-border/60 bg-background/40 p-3">
-                    <div className="grid h-9 w-9 place-items-center rounded-lg bg-gradient-to-br from-pulse to-pulse-glow">
+                    <div className="grid h-9 w-9 place-items-center rounded-lg bg-foreground">
                       {React.createElement(WORKFLOW_STEPS[activeStep].icon, {
-                        className: 'h-4 w-4 text-white',
+                        className: 'h-4 w-4 text-background',
                       })}
                     </div>
                     <div>
@@ -180,7 +180,7 @@ export function WorkflowVisualization() {
                         transition={{ duration: 0.3, delay: 0.1 + j * 0.12 }}
                         className="flex items-start gap-2"
                       >
-                        <span className="mt-0.5 text-pulse">›</span>
+                        <span className="mt-0.5 text-foreground">›</span>
                         <span className="text-muted-foreground">
                           <span className="text-foreground/80">{log.label}</span>{' '}
                           {log.detail}
@@ -197,7 +197,7 @@ export function WorkflowVisualization() {
                     </div>
                     <div className="h-1.5 overflow-hidden rounded-full bg-accent">
                       <motion.div
-                        className="h-full rounded-full bg-gradient-to-r from-pulse to-pulse-glow"
+                        className="h-full rounded-full bg-foreground"
                         initial={{ width: 0 }}
                         animate={{
                           width: `${((activeStep + 1) / WORKFLOW_STEPS.length) * 100}%`,

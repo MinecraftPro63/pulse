@@ -72,7 +72,7 @@ export function Navbar({ onLaunchApp }: NavbarProps) {
           <Button
             size="sm"
             onClick={onLaunchApp}
-            className="group relative overflow-hidden bg-gradient-to-r from-pulse to-pulse-glow text-white shadow-[0_0_24px_-6px_color-mix(in_oklch,var(--pulse)_70%,transparent)] hover:shadow-[0_0_32px_-4px_color-mix(in_oklch,var(--pulse)_85%,transparent)]"
+            className="group relative overflow-hidden bg-foreground text-background transition-opacity hover:opacity-90"
           >
             <span className="relative z-10 flex items-center gap-1.5">
               Launch App
@@ -127,7 +127,7 @@ export function Navbar({ onLaunchApp }: NavbarProps) {
                   </Button>
                   <Button
                     onClick={onLaunchApp}
-                    className="w-full bg-gradient-to-r from-pulse to-pulse-glow text-white"
+                    className="w-full bg-foreground text-background"
                   >
                     Launch App
                     <ArrowRight className="ml-2 h-4 w-4" />

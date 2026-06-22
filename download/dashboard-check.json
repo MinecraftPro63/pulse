@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Here's a detailed breakdown of the dashboard sidebar layout based on the provided image:  \n\n1. **Pinned and Recent Chats**:  \n   Yes, the sidebar shows both. Under the \"PINNED\" section, there’s a pinned chat (\"Q3 product launch plan\"), and under \"RECENT\", there’s a recent chat (\"Refactor auth middleware\").  \n\n2. **'Pulse Admin' Profile Location**:  \n   The \"Pulse Admin\" profile appears in two places:  \n   - At the **top right** of the main header (next to the \"Pro plan\" label).  \n   - At the **bottom** of the sidebar (with a profile icon, \"Pro plan\" label, and \"Settings\" link).  \n\n3. **'Pro plan' Info Location**:  \n   - In the **top right** of the main header (next to \"Pulse Admin\").  \n   - At the **bottom** of the sidebar (below the \"Pulse Admin\" profile).  \n\n4. **'Upgrade to Enterprise' Location**:  \n   At the **bottom** of the sidebar, below the \"Pro plan\" usage stats (\"720 / 1,000\") and \"Image credits this month\" text.  \n\n5. **Secondary Sidebar for Chat Threads**:  \n   There is **no separate secondary sidebar** for chat threads. The chat area (showing the \"Q3 product launch plan\" conversation) takes the full width of the main content area, with the left sidebar dedicated to workspace navigation, pinned/recent chats, and account info.  \n\n6. **Color Scheme (Black & White vs. Purple)**:  \n   The layout is primarily **black & white** (dark background with light text). There is no visible purple in the sidebar or main content area.  \n\n\nKey observations: The sidebar is vertically organized with sections for \"WORKSPACE\" (Files, Search, Generate, Projects), \"PINNED\" chats, \"RECENT\" chats, \"Pro plan\" usage, and account/profile info at the bottom. The main content area is a full-width chat interface.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782162422,
+  "id": "2026062305065383f3e5d2e7a44f97",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "2026062305065383f3e5d2e7a44f97",
+  "usage": {
+    "completion_tokens": 432,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1074,
+    "prompt_tokens_details": {
+      "cached_tokens": 6
+    },
+    "total_tokens": 1506
+  }
+}

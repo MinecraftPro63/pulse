@@ -57,11 +57,11 @@ const SAMPLE_RESULTS: SearchResult[] = [
 ]
 
 const SOURCE_COLORS: Record<SearchResult['sourceType'], string> = {
-  notion: 'bg-slate-500/15 text-slate-300',
-  drive: 'bg-emerald-500/15 text-emerald-300',
-  github: 'bg-purple-500/15 text-purple-300',
-  upload: 'bg-pulse/15 text-pulse',
-  slack: 'bg-amber-500/15 text-amber-300',
+  notion: 'bg-accent text-foreground',
+  drive: 'bg-accent/80 text-foreground/90',
+  github: 'bg-accent/60 text-foreground/80',
+  upload: 'bg-accent/40 text-foreground/70',
+  slack: 'bg-accent/30 text-foreground/60',
 }
 
 export function SearchView() {
@@ -108,7 +108,7 @@ export function SearchView() {
           </button>
           <button
             onClick={() => search()}
-            className="rounded-lg bg-gradient-to-r from-pulse to-pulse-glow px-4 py-1.5 text-xs font-medium text-white shadow-lg"
+            className="rounded-lg bg-foreground px-4 py-1.5 text-xs font-medium text-background shadow-lg"
           >
             Search
           </button>
@@ -122,21 +122,21 @@ export function SearchView() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0 }}
-            className="relative overflow-hidden rounded-2xl border border-pulse/30 bg-gradient-to-br from-pulse/10 to-transparent p-5"
+            className="relative overflow-hidden rounded-2xl border border-border/60 bg-gradient-to-br from-foreground/5 to-transparent p-5"
           >
             <div className="mb-2 flex items-center gap-2">
-              <div className="grid h-7 w-7 place-items-center rounded-lg bg-gradient-to-br from-pulse to-pulse-glow">
-                <Sparkles className="h-3.5 w-3.5 text-white" />
+              <div className="grid h-7 w-7 place-items-center rounded-lg bg-foreground">
+                <Sparkles className="h-3.5 w-3.5 text-background" />
               </div>
               <span className="text-sm font-semibold">AI summary</span>
-              <span className="rounded-full bg-pulse/15 px-2 py-0.5 text-[10px] font-medium text-pulse">
+              <span className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-medium text-foreground">
                 5 sources
               </span>
             </div>
             <p className="text-sm leading-relaxed text-foreground/90">
               Based on the Q3 positioning doc, brand voice guide, and Northwind customer
               interview, your agent SDK should lead with{' '}
-              <span className="font-semibold text-pulse">speed and trust</span>, with
+              <span className="font-semibold text-foreground">speed and trust</span>, with
               multi-agent workflows as the key differentiator. Headlines should be short
               and declarative. Cited grounding is the #1 reason customers cite for
               choosing Pulse.
@@ -145,7 +145,7 @@ export function SearchView() {
               {['notion://q3-positioning', 'notion://brand-voice', 'gdocs://northwind-interview'].map((c) => (
                 <span
                   key={c}
-                  className="rounded-full bg-pulse/15 px-2 py-0.5 text-[10px] font-medium text-pulse"
+                  className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-medium text-foreground"
                 >
                   {c}
                 </span>
@@ -180,7 +180,7 @@ export function SearchView() {
               initial={{ opacity: 0, y: 10 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.4, delay: i * 0.06 }}
-              className="group rounded-xl border border-border/60 bg-card/40 p-4 transition-all hover:border-pulse/40 hover:bg-card"
+              className="group rounded-xl border border-border/60 bg-card/40 p-4 transition-all hover:border-border/60 hover:bg-card"
             >
               <div className="flex items-start justify-between gap-3">
                 <div className="flex items-start gap-3">
@@ -188,7 +188,7 @@ export function SearchView() {
                     <FileText className="h-4 w-4 text-muted-foreground" />
                   </div>
                   <div>
-                    <h3 className="text-sm font-semibold text-foreground group-hover:text-pulse">
+                    <h3 className="text-sm font-semibold text-foreground group-hover:text-foreground">
                       {result.title}
                     </h3>
                     <p className="mt-1 text-xs leading-relaxed text-muted-foreground line-clamp-2">
@@ -206,7 +206,7 @@ export function SearchView() {
                     </div>
                   </div>
                 </div>
-                <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground/40 transition-all group-hover:translate-x-1 group-hover:text-pulse" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-muted-foreground/40 transition-all group-hover:translate-x-1 group-hover:text-foreground" />
               </div>
             </motion.div>
           ))

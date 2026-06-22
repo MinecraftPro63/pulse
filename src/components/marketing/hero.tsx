@@ -102,7 +102,7 @@ export function Hero({ onLaunchApp }: HeroProps) {
           <Button
             size="lg"
             onClick={onLaunchApp}
-            className="group relative h-12 overflow-hidden bg-gradient-to-r from-pulse to-pulse-glow px-7 text-base text-white shadow-[0_0_36px_-8px_color-mix(in_oklch,var(--pulse)_75%,transparent)] hover:shadow-[0_0_48px_-4px_color-mix(in_oklch,var(--pulse)_90%,transparent)]"
+            className="group relative h-12 overflow-hidden bg-foreground px-7 text-base text-background transition-opacity hover:opacity-90"
           >
             <span className="relative z-10 flex items-center gap-2">
               Launch App
@@ -117,7 +117,7 @@ export function Hero({ onLaunchApp }: HeroProps) {
             className="h-12 border-border/70 bg-card/40 px-7 text-base backdrop-blur-sm hover:bg-card/80"
           >
             <a href="#demo">
-              <Sparkles className="mr-2 h-4 w-4 text-pulse" />
+              <Sparkles className="mr-2 h-4 w-4 text-foreground" />
               Watch the demo
             </a>
           </Button>
@@ -188,12 +188,12 @@ function DashboardMockup() {
                   'linear-gradient(135deg, var(--pulse), var(--pulse-glow))',
               }}
             >
-              <span className="text-xs font-bold text-white">P</span>
+              <span className="text-xs font-bold text-background">P</span>
             </div>
             <span className="text-sm font-semibold">Pulse.ai</span>
           </div>
 
-          <button className="mt-3 flex items-center gap-2 rounded-lg bg-gradient-to-r from-pulse to-pulse-glow px-3 py-2 text-xs font-medium text-white shadow-lg">
+          <button className="mt-3 flex items-center gap-2 rounded-lg bg-foreground px-3 py-2 text-xs font-medium text-background shadow-lg">
             <Plus className="h-3.5 w-3.5" />
             New chat
           </button>
@@ -253,7 +253,7 @@ function DashboardMockup() {
             </div>
             <div className="flex items-center gap-2 text-xs text-muted-foreground">
               <span className="hidden sm:inline">GPT-class</span>
-              <div className="h-6 w-6 rounded-full bg-gradient-to-br from-pulse to-pulse-glow" />
+              <div className="h-6 w-6 rounded-full bg-foreground" />
             </div>
           </div>
 
@@ -265,7 +265,7 @@ function DashboardMockup() {
               whileInView={{ opacity: 1, x: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5, delay: 0.7 }}
-              className="ml-auto max-w-[80%] rounded-2xl rounded-tr-sm bg-gradient-to-br from-pulse to-pulse-glow px-4 py-2.5 text-xs text-white shadow-lg"
+              className="ml-auto max-w-[80%] rounded-2xl rounded-tr-sm bg-foreground px-4 py-2.5 text-xs text-background shadow-lg"
             >
               Draft the launch sequence for the agent SDK. I need hero copy, three
               feature bullets and a Next.js scaffold.
@@ -280,7 +280,7 @@ function DashboardMockup() {
               className="max-w-[88%] space-y-2"
             >
               <div className="flex items-center gap-2">
-                <div className="grid h-5 w-5 place-items-center rounded-md bg-gradient-to-br from-pulse to-pulse-glow text-[10px] font-bold text-white">
+                <div className="grid h-5 w-5 place-items-center rounded-md bg-foreground text-[10px] font-bold text-background">
                   P
                 </div>
                 <span className="text-[10px] font-medium text-muted-foreground">
@@ -295,10 +295,10 @@ function DashboardMockup() {
                   &quot;One SDK. Every model. Production-ready.&quot;
                 </div>
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
-                  <span className="rounded-full bg-pulse/15 px-2 py-0.5 text-[9px] font-medium text-pulse">
+                  <span className="rounded-full bg-accent px-2 py-0.5 text-[9px] font-medium text-foreground">
                     notion://brand-voice
                   </span>
-                  <span className="rounded-full bg-pulse/15 px-2 py-0.5 text-[9px] font-medium text-pulse">
+                  <span className="rounded-full bg-accent px-2 py-0.5 text-[9px] font-medium text-foreground">
                     gdocs://q3-positioning
                   </span>
                 </div>
@@ -325,9 +325,9 @@ function DashboardMockup() {
                     className={cn(
                       'flex items-center gap-1.5 rounded-full px-2 py-0.5 text-[9px] font-medium',
                       step.active
-                        ? 'bg-pulse/20 text-pulse'
+                        ? 'bg-accent text-foreground'
                         : step.done
-                          ? 'bg-emerald-500/15 text-emerald-400'
+                          ? 'bg-accent text-foreground'
                           : 'text-muted-foreground/60'
                     )}
                   >
@@ -351,7 +351,7 @@ function DashboardMockup() {
               <span className="flex-1 truncate text-xs text-muted-foreground">
                 Ask anything, or describe what to build…
               </span>
-              <button className="grid h-7 w-7 place-items-center rounded-md bg-gradient-to-r from-pulse to-pulse-glow text-white">
+              <button className="grid h-7 w-7 place-items-center rounded-md bg-foreground text-background">
                 <Send className="h-3 w-3" />
               </button>
             </div>

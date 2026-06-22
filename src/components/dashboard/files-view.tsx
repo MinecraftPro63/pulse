@@ -16,12 +16,12 @@ const FILE_ICONS: Record<FileItem['type'], typeof FileText> = {
 }
 
 const FILE_COLORS: Record<FileItem['type'], string> = {
-  pdf: 'text-red-400 bg-red-500/10',
-  doc: 'text-sky-400 bg-sky-500/10',
-  sheet: 'text-emerald-400 bg-emerald-500/10',
-  code: 'text-purple-400 bg-purple-500/10',
-  image: 'text-pink-400 bg-pink-500/10',
-  audio: 'text-amber-400 bg-amber-500/10',
+  pdf: 'text-foreground bg-accent',
+  doc: 'text-foreground/90 bg-accent/80',
+  sheet: 'text-foreground/80 bg-accent/60',
+  code: 'text-foreground/70 bg-accent/50',
+  image: 'text-foreground/60 bg-accent/40',
+  audio: 'text-foreground/50 bg-accent/30',
 }
 
 export function FilesView() {
@@ -57,7 +57,7 @@ export function FilesView() {
         </div>
         <button
           onClick={() => fileInputRef.current?.click()}
-          className="flex items-center gap-2 rounded-lg bg-gradient-to-r from-pulse to-pulse-glow px-4 py-2 text-sm font-medium text-white shadow-lg"
+          className="flex items-center gap-2 rounded-lg bg-foreground px-4 py-2 text-sm font-medium text-background shadow-lg"
         >
           <Upload className="h-4 w-4" />
           Upload files
@@ -85,15 +85,15 @@ export function FilesView() {
         }}
         className={cn(
           'relative grid place-items-center rounded-2xl border-2 border-dashed p-8 text-center transition-all',
-          dragOver ? 'border-pulse bg-pulse/5' : 'border-border/60 bg-card/40'
+          dragOver ? 'border-foreground/40 bg-accent/40' : 'border-border/60 bg-card/40'
         )}
       >
         <motion.div
           animate={dragOver ? { scale: 1.05 } : { scale: 1 }}
           className="flex flex-col items-center gap-3"
         >
-          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-pulse to-pulse-glow shadow-lg">
-            <FileUp className="h-6 w-6 text-white" />
+          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-foreground shadow-lg">
+            <FileUp className="h-6 w-6 text-background" />
           </div>
           <div>
             <p className="text-base font-semibold">Drop files here</p>
@@ -111,10 +111,10 @@ export function FilesView() {
         </h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {[
-            { name: 'Notion', count: '327 pages', color: 'bg-slate-500/15 text-slate-300' },
-            { name: 'Google Drive', count: '1.2k files', color: 'bg-emerald-500/15 text-emerald-300' },
-            { name: 'GitHub', count: '4 repos', color: 'bg-purple-500/15 text-purple-300' },
-            { name: 'Slack', count: '12 channels', color: 'bg-amber-500/15 text-amber-300' },
+            { name: 'Notion', count: '327 pages', color: 'bg-accent text-foreground' },
+            { name: 'Google Drive', count: '1.2k files', color: 'bg-accent/80 text-foreground/90' },
+            { name: 'GitHub', count: '4 repos', color: 'bg-accent/60 text-foreground/80' },
+            { name: 'Slack', count: '12 channels', color: 'bg-accent/40 text-foreground/70' },
           ].map((source) => (
             <div
               key={source.name}
@@ -127,7 +127,7 @@ export function FilesView() {
                 <div className="text-sm font-medium">{source.name}</div>
                 <div className="text-[10px] text-muted-foreground">{source.count}</div>
               </div>
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              <span className="h-1.5 w-1.5 rounded-full bg-foreground" />
             </div>
           ))}
         </div>
@@ -147,7 +147,7 @@ export function FilesView() {
                 className={cn(
                   'rounded-md px-2.5 py-1 text-[11px] font-medium capitalize transition-colors',
                   filter === f
-                    ? 'bg-pulse/15 text-pulse'
+                    ? 'bg-accent text-foreground'
                     : 'text-muted-foreground hover:bg-accent hover:text-foreground'
                 )}
               >
