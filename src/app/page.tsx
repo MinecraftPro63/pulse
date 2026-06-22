@@ -1,0 +1,132 @@
+'use client'
+
+import * as React from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
+import { Navbar } from '@/components/marketing/navbar'
+import { Hero } from '@/components/marketing/hero'
+import { TrustedBy } from '@/components/marketing/trusted-by'
+import { FeaturesGrid } from '@/components/marketing/features-grid'
+import { WorkflowVisualization } from '@/components/marketing/workflow-visualization'
+import { InteractiveDemo } from '@/components/marketing/interactive-demo'
+import { Pricing } from '@/components/marketing/pricing'
+import { Testimonials } from '@/components/marketing/testimonials'
+import { FAQ } from '@/components/marketing/faq'
+import { Footer } from '@/components/marketing/footer'
+import { Sidebar, Topbar } from '@/components/dashboard/sidebar'
+import { ChatView } from '@/components/dashboard/chat-view'
+import { FilesView } from '@/components/dashboard/files-view'
+import { SearchView } from '@/components/dashboard/search-view'
+import { GenerateView } from '@/components/dashboard/generate-view'
+import { ProjectsView } from '@/components/dashboard/projects-view'
+import { SettingsView } from '@/components/dashboard/settings-view'
+
+type View = 'landing' | 'dashboard'
+type DashboardPage = 'chat' | 'files' | 'search' | 'generate' | 'projects' | 'settings'
+
+const PAGE_TITLES: Record<DashboardPage, string> = {
+  chat: 'AI Chat',
+  files: 'Files & Knowledge',
+  search: 'Knowledge Search',
+  generate: 'Generate',
+  projects: 'Projects',
+  settings: 'Settings',
+}
+
+export default function Home() {
+  const [view, setView] = React.useState<View>('landing')
+  const [activePage, setActivePage] = React.useState<DashboardPage>('chat')
+  const [mobileSidebarOpen, setMobileSidebarOpen] = React.useState(false)
+
+  // Sync URL hash so the user can deep-link
+  React.useEffect(() => {
+    const hash = window.location.hash
+    if (hash === '#app') {
+      setView('dashboard')
+    }
+  }, [])
+
+  const launchApp = React.useCallback(() => {
+    setView('dashboard')
+    window.history.replaceState(null, '', '#app')
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+  }, [])
+
+  const exitToLanding = React.useCallback(() => {
+    setView('landing')
+    window.history.replaceState(null, '', '#')
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+  }, [])
+
+  return (
+    <div className="min-h-screen bg-background text-foreground">
+      <AnimatePresence mode="wait">
+        {view === 'landing' ? (
+          <motion.div
+            key="landing"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="flex min-h-screen flex-col"
+          >
+            <Navbar onLaunchApp={launchApp} />
+            <main className="flex-1">
+              <Hero onLaunchApp={launchApp} />
+              <TrustedBy />
+              <FeaturesGrid />
+              <WorkflowVisualization />
+              <InteractiveDemo />
+              <Pricing />
+              <Testimonials />
+              <FAQ />
+            </main>
+            <Footer onLaunchApp={launchApp} />
+          </motion.div>
+        ) : (
+          <motion.div
+            key="dashboard"
+            initial={{ opacity: 0, scale: 1.02 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.98 }}
+            transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
+            className="flex h-screen overflow-hidden"
+          >
+            <Sidebar
+              active={activePage}
+              onNavigate={(id) => setActivePage(id as DashboardPage)}
+              onExit={exitToLanding}
+              mobileOpen={mobileSidebarOpen}
+              onMobileOpenChange={setMobileSidebarOpen}
+            />
+            <div className="flex flex-1 flex-col overflow-hidden">
+              <Topbar
+                title={PAGE_TITLES[activePage]}
+                onOpenSidebar={() => setMobileSidebarOpen(true)}
+                onExit={exitToLanding}
+              />
+              <div className="flex-1 overflow-y-auto">
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={activePage}
+                    initial={{ opacity: 0, y: 10 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -10 }}
+                    transition={{ duration: 0.25 }}
+                    className="h-full"
+                  >
+                    {activePage === 'chat' && <ChatView />}
+                    {activePage === 'files' && <FilesView />}
+                    {activePage === 'search' && <SearchView />}
+                    {activePage === 'generate' && <GenerateView />}
+                    {activePage === 'projects' && <ProjectsView />}
+                    {activePage === 'settings' && <SettingsView />}
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}

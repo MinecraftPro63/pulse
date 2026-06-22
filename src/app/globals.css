@@ -1,0 +1,315 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter);
+  --font-mono: var(--font-geist-mono);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+
+  /* Pulse.ai brand colors — direct values so gradient utilities (from-pulse, to-pulse-glow) work */
+  --color-pulse: oklch(0.62 0.22 295);
+  --color-pulse-glow: oklch(0.72 0.2 295);
+  --color-pulse-soft: oklch(0.3 0.06 290);
+  --color-surface: oklch(0.17 0.025 275);
+  --color-surface-2: oklch(0.21 0.03 275);
+
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+
+  --animate-float: float 6s ease-in-out infinite;
+  --animate-float-slow: float 9s ease-in-out infinite;
+  --animate-glow-pulse: glow-pulse 4s ease-in-out infinite;
+  --animate-spin-slow: spin 14s linear infinite;
+  --animate-marquee: marquee 36s linear infinite;
+  --animate-shimmer: shimmer 2.4s linear infinite;
+}
+
+/* ============ LIGHT THEME (fallback) ============ */
+:root {
+  --radius: 0.75rem;
+  --background: oklch(0.98 0.002 270);
+  --foreground: oklch(0.18 0.02 270);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.18 0.02 270);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.18 0.02 270);
+  --primary: oklch(0.55 0.24 290);
+  --primary-foreground: oklch(0.98 0 0);
+  --secondary: oklch(0.96 0.005 270);
+  --secondary-foreground: oklch(0.2 0.02 270);
+  --muted: oklch(0.96 0.005 270);
+  --muted-foreground: oklch(0.5 0.02 270);
+  --accent: oklch(0.94 0.02 290);
+  --accent-foreground: oklch(0.2 0.02 270);
+  --destructive: oklch(0.58 0.24 27);
+  --border: oklch(0.9 0.005 270);
+  --input: oklch(0.9 0.005 270);
+  --ring: oklch(0.55 0.24 290);
+  --chart-1: oklch(0.55 0.24 290);
+  --chart-2: oklch(0.6 0.18 200);
+  --chart-3: oklch(0.7 0.2 160);
+  --chart-4: oklch(0.75 0.22 70);
+  --chart-5: oklch(0.65 0.25 16);
+  --sidebar: oklch(0.99 0 0);
+  --sidebar-foreground: oklch(0.18 0.02 270);
+  --sidebar-primary: oklch(0.55 0.24 290);
+  --sidebar-primary-foreground: oklch(0.98 0 0);
+  --sidebar-accent: oklch(0.96 0.005 270);
+  --sidebar-accent-foreground: oklch(0.2 0.02 270);
+  --sidebar-border: oklch(0.9 0.005 270);
+  --sidebar-ring: oklch(0.55 0.24 290);
+
+  --pulse: oklch(0.55 0.24 290);
+  --pulse-glow: oklch(0.7 0.22 295);
+  --pulse-soft: oklch(0.92 0.04 290);
+  --surface: oklch(1 0 0);
+  --surface-2: oklch(0.97 0.005 270);
+}
+
+/* ============ DARK THEME (default) ============ */
+.dark {
+  --background: oklch(0.13 0.02 275);
+  --foreground: oklch(0.96 0.005 270);
+  --card: oklch(0.17 0.025 275);
+  --card-foreground: oklch(0.96 0.005 270);
+  --popover: oklch(0.17 0.025 275);
+  --popover-foreground: oklch(0.96 0.005 270);
+  --primary: oklch(0.62 0.22 295);
+  --primary-foreground: oklch(0.98 0 0);
+  --secondary: oklch(0.22 0.025 275);
+  --secondary-foreground: oklch(0.96 0.005 270);
+  --muted: oklch(0.22 0.025 275);
+  --muted-foreground: oklch(0.7 0.015 270);
+  --accent: oklch(0.25 0.04 290);
+  --accent-foreground: oklch(0.96 0.005 270);
+  --destructive: oklch(0.7 0.19 22);
+  --border: oklch(1 0 0 / 8%);
+  --input: oklch(1 0 0 / 12%);
+  --ring: oklch(0.62 0.22 295);
+  --chart-1: oklch(0.62 0.22 295);
+  --chart-2: oklch(0.6 0.18 200);
+  --chart-3: oklch(0.7 0.2 160);
+  --chart-4: oklch(0.75 0.22 70);
+  --chart-5: oklch(0.65 0.25 16);
+  --sidebar: oklch(0.15 0.025 275);
+  --sidebar-foreground: oklch(0.96 0.005 270);
+  --sidebar-primary: oklch(0.62 0.22 295);
+  --sidebar-primary-foreground: oklch(0.98 0 0);
+  --sidebar-accent: oklch(0.22 0.03 290);
+  --sidebar-accent-foreground: oklch(0.96 0.005 270);
+  --sidebar-border: oklch(1 0 0 / 8%);
+  --sidebar-ring: oklch(0.62 0.22 295);
+
+  --pulse: oklch(0.62 0.22 295);
+  --pulse-glow: oklch(0.72 0.2 295);
+  --pulse-soft: oklch(0.3 0.06 290);
+  --surface: oklch(0.17 0.025 275);
+  --surface-2: oklch(0.21 0.03 275);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+  }
+  /* Custom scrollbar */
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in oklch, var(--pulse) 30%, transparent);
+    border-radius: 8px;
+    border: 2px solid transparent;
+    background-clip: padding-box;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklch, var(--pulse) 50%, transparent);
+    background-clip: padding-box;
+    border: 2px solid transparent;
+  }
+  ::selection {
+    background: color-mix(in oklch, var(--pulse) 35%, transparent);
+    color: var(--foreground);
+  }
+}
+
+@layer utilities {
+  /* Gradient text */
+  .text-gradient-pulse {
+    background: linear-gradient(135deg, var(--pulse-glow) 0%, var(--pulse) 50%, oklch(0.6 0.18 200) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Glass surface */
+  .glass {
+    background: color-mix(in oklch, var(--surface) 60%, transparent);
+    backdrop-filter: blur(16px) saturate(180%);
+    -webkit-backdrop-filter: blur(16px) saturate(180%);
+    border: 1px solid color-mix(in oklch, var(--border) 100%, transparent);
+  }
+  .glass-strong {
+    background: color-mix(in oklch, var(--surface) 85%, transparent);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+  }
+
+  /* Pulse glow */
+  .glow-pulse {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--pulse) 50%, transparent);
+    animation: glow-pulse 4s ease-in-out infinite;
+  }
+
+  /* Bento grid card */
+  .bento-card {
+    position: relative;
+    overflow: hidden;
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    transition: border-color 0.3s ease, transform 0.3s ease, box-shadow 0.3s ease;
+  }
+  .bento-card::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    padding: 1px;
+    background: linear-gradient(135deg, color-mix(in oklch, var(--pulse) 40%, transparent), transparent 50%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+  }
+  .bento-card:hover {
+    border-color: color-mix(in oklch, var(--pulse) 30%, var(--border));
+    transform: translateY(-4px);
+    box-shadow: 0 24px 60px -20px color-mix(in oklch, var(--pulse) 30%, transparent);
+  }
+  .bento-card:hover::before {
+    opacity: 1;
+  }
+
+  /* Animated grid background */
+  .bg-grid {
+    background-image:
+      linear-gradient(to right, color-mix(in oklch, var(--foreground) 4%, transparent) 1px, transparent 1px),
+      linear-gradient(to bottom, color-mix(in oklch, var(--foreground) 4%, transparent) 1px, transparent 1px);
+    background-size: 64px 64px;
+  }
+  .bg-dots {
+    background-image: radial-gradient(circle, color-mix(in oklch, var(--foreground) 8%, transparent) 1px, transparent 1px);
+    background-size: 24px 24px;
+  }
+
+  /* Shimmer for buttons / borders */
+  .shimmer-border {
+    background:
+      linear-gradient(110deg, transparent 30%, color-mix(in oklch, var(--pulse) 50%, transparent) 50%, transparent 70%) border-box,
+      var(--card) padding-box;
+    background-size: 200% 100%, auto;
+    border: 1px solid transparent;
+    animation: shimmer 2.4s linear infinite;
+  }
+
+  /* Marquee */
+  .marquee-track {
+    animation: marquee 36s linear infinite;
+  }
+  .marquee-track:hover {
+    animation-play-state: paused;
+  }
+
+  /* Conic glow */
+  .conic-glow {
+    background: conic-gradient(
+      from 180deg at 50% 50%,
+      transparent 0deg,
+      color-mix(in oklch, var(--pulse) 40%, transparent) 60deg,
+      transparent 120deg,
+      color-mix(in oklch, var(--pulse-glow) 30%, transparent) 240deg,
+      transparent 300deg
+    );
+  }
+
+  /* Mesh gradient bg */
+  .mesh-bg {
+    background:
+      radial-gradient(at 20% 20%, color-mix(in oklch, var(--pulse) 18%, transparent) 0px, transparent 50%),
+      radial-gradient(at 80% 0%, color-mix(in oklch, var(--pulse-glow) 14%, transparent) 0px, transparent 50%),
+      radial-gradient(at 50% 100%, color-mix(in oklch, var(--pulse) 12%, transparent) 0px, transparent 50%);
+  }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0) translateX(0); }
+  50% { transform: translateY(-12px) translateX(4px); }
+}
+
+@keyframes glow-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 0 color-mix(in oklch, var(--pulse) 40%, transparent),
+                0 0 30px 4px color-mix(in oklch, var(--pulse) 20%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 12px color-mix(in oklch, var(--pulse) 0%, transparent),
+                0 0 50px 12px color-mix(in oklch, var(--pulse-glow) 30%, transparent);
+  }
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0, 0 0; }
+  100% { background-position: -200% 0, 0 0; }
+}

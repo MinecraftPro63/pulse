@@ -1,0 +1,614 @@
+import {
+  MessageSquare,
+  FileUp,
+  Globe,
+  Code2,
+  Database,
+  FileSearch,
+  Workflow,
+  Image as ImageIcon,
+  KanbanSquare,
+  Sparkles,
+  Brain,
+  Zap,
+  ShieldCheck,
+  type LucideIcon,
+} from 'lucide-react'
+
+export interface NavItem {
+  label: string
+  href: string
+}
+
+export const NAV_LINKS: NavItem[] = [
+  { label: 'Features', href: '#features' },
+  { label: 'Workflow', href: '#workflow' },
+  { label: 'Demo', href: '#demo' },
+  { label: 'Pricing', href: '#pricing' },
+  { label: 'Customers', href: '#testimonials' },
+  { label: 'FAQ', href: '#faq' },
+]
+
+export interface Feature {
+  icon: LucideIcon
+  title: string
+  description: string
+  span?: 'sm' | 'md' | 'lg'
+  accent?: 'pulse' | 'blue' | 'cyan' | 'green'
+}
+
+export const FEATURES: Feature[] = [
+  {
+    icon: MessageSquare,
+    title: 'AI Chat',
+    description:
+      'Multi-turn conversations with GPT-class models. Cite sources, switch personas, attach files, and branch threads without losing context.',
+    span: 'lg',
+    accent: 'pulse',
+  },
+  {
+    icon: FileUp,
+    title: 'File Uploads',
+    description:
+      'Drop PDFs, slides, sheets, code, audio and video. Pulse parses everything into searchable vectors in seconds.',
+    span: 'sm',
+    accent: 'blue',
+  },
+  {
+    icon: Database,
+    title: 'Knowledge Base',
+    description:
+      'Connect Notion, Drive, GitHub, Slack and more. One unified index, always fresh, with role-aware retrieval.',
+    span: 'sm',
+    accent: 'cyan',
+  },
+  {
+    icon: Globe,
+    title: 'Website Generation',
+    description:
+      'Describe it once — Pulse ships a production-ready Next.js site with copy, layout, components and deploy preview.',
+    span: 'md',
+    accent: 'pulse',
+  },
+  {
+    icon: Code2,
+    title: 'Code Generation',
+    description:
+      'Scaffold APIs, components, tests, migrations. Multi-file edits with diffs you can review and accept.',
+    span: 'md',
+    accent: 'blue',
+  },
+  {
+    icon: Workflow,
+    title: 'Multi-Agent Workflows',
+    description:
+      'Chain specialized agents — researcher, writer, reviewer, deployer — and let them collaborate end-to-end on a single goal.',
+    span: 'lg',
+    accent: 'pulse',
+  },
+  {
+    icon: FileSearch,
+    title: 'Document Analysis',
+    description:
+      'Ask questions across thousands of pages. Get cited answers, summaries and extracted tables on demand.',
+    span: 'sm',
+    accent: 'cyan',
+  },
+  {
+    icon: ImageIcon,
+    title: 'Image Generation',
+    description:
+      'Generate hero shots, illustrations, icons and OG images in your brand style — directly inside any chat.',
+    span: 'sm',
+    accent: 'green',
+  },
+  {
+    icon: KanbanSquare,
+    title: 'Project Management',
+    description:
+      'Every chat, file and generated asset rolls up into a project board with statuses, owners and deadlines.',
+    span: 'md',
+    accent: 'pulse',
+  },
+]
+
+export interface WorkflowStep {
+  icon: LucideIcon
+  title: string
+  description: string
+  role: string
+}
+
+export const WORKFLOW_STEPS: WorkflowStep[] = [
+  {
+    icon: FileUp,
+    title: 'Ingest',
+    description: 'Upload docs, connect sources, scrape URLs.',
+    role: 'You',
+  },
+  {
+    icon: Brain,
+    title: 'Plan',
+    description: 'Planner agent decomposes the goal into tasks.',
+    role: 'Planner',
+  },
+  {
+    icon: FileSearch,
+    title: 'Research',
+    description: 'Researcher retrieves relevant context from your KB.',
+    role: 'Researcher',
+  },
+  {
+    icon: Code2,
+    title: 'Build',
+    description: 'Builder drafts code, copy, and assets in parallel.',
+    role: 'Builder',
+  },
+  {
+    icon: ShieldCheck,
+    title: 'Review',
+    description: 'Reviewer validates output and surfaces risks.',
+    role: 'Reviewer',
+  },
+  {
+    icon: Zap,
+    title: 'Ship',
+    description: 'Deploy to preview, collect feedback, iterate.',
+    role: 'Deployer',
+  },
+]
+
+export interface PricingTier {
+  name: string
+  tagline: string
+  monthly: number
+  annual: number
+  highlight?: boolean
+  cta: string
+  features: string[]
+  badge?: string
+}
+
+export const PRICING_TIERS: PricingTier[] = [
+  {
+    name: 'Free',
+    tagline: 'For individuals exploring the platform.',
+    monthly: 0,
+    annual: 0,
+    cta: 'Start free',
+    features: [
+      '500 AI messages / month',
+      '5 connected knowledge sources',
+      '1 GB file storage',
+      'Community support',
+      'Single workspace',
+    ],
+  },
+  {
+    name: 'Pro',
+    tagline: 'For professionals shipping every day.',
+    monthly: 24,
+    annual: 19,
+    highlight: true,
+    badge: 'Most popular',
+    cta: 'Start 14-day trial',
+    features: [
+      'Unlimited AI messages',
+      '25 connected knowledge sources',
+      '100 GB file storage',
+      'Multi-agent workflows',
+      'Website & code generation',
+      'Image generation (1,000 / mo)',
+      'Priority support',
+    ],
+  },
+  {
+    name: 'Enterprise',
+    tagline: 'For teams that need control & scale.',
+    monthly: 0,
+    annual: 0,
+    cta: 'Talk to sales',
+    features: [
+      'Everything in Pro, plus:',
+      'Unlimited knowledge sources',
+      'SSO / SAML & SCIM',
+      'Audit logs & role-based access',
+      'Custom model routing',
+      'Dedicated success manager',
+      '99.9% uptime SLA',
+    ],
+  },
+]
+
+export interface Testimonial {
+  quote: string
+  author: string
+  role: string
+  company: string
+  initials: string
+}
+
+export const TESTIMONIALS: Testimonial[] = [
+  {
+    quote:
+      'Pulse replaced six tools in our stack. The multi-agent workflows alone save my team twenty hours a week — it feels like hiring three extra engineers.',
+    author: 'Sara Chen',
+    role: 'Head of Product',
+    company: 'Northwind',
+    initials: 'SC',
+  },
+  {
+    quote:
+      'We connected our entire knowledge base in an afternoon. Now every answer is grounded in our own docs, with citations. The trust lift has been enormous.',
+    author: 'Marcus Okafor',
+    role: 'CTO',
+    company: 'Helix Labs',
+    initials: 'MO',
+  },
+  {
+    quote:
+      'The website generator is uncanny. We shipped a marketing site in a weekend — copy, design, code, deploy. My cofounder thought I had outsourced it.',
+    author: 'Priya Raman',
+    role: 'Founder',
+    company: 'Lumen Health',
+    initials: 'PR',
+  },
+  {
+    quote:
+      'Project management baked into the AI workspace is the unlock. Nothing gets lost. Every chat becomes a ticket, every artifact becomes a deliverable.',
+    author: 'Diego Alvarez',
+    role: 'VP Engineering',
+    company: 'Orbital',
+    initials: 'DA',
+  },
+  {
+    quote:
+      'Onboarding new engineers used to take weeks. With Pulse they can ask the knowledge base anything about our codebase and get cited, accurate answers.',
+    author: 'Aisha Patel',
+    role: 'Director of Eng',
+    company: 'Vertex AI',
+    initials: 'AP',
+  },
+  {
+    quote:
+      'We replaced our project management tool, our docs tool, and our AI subscription with Pulse. The ROI was visible in the first month.',
+    author: 'Tom Becker',
+    role: 'COO',
+    company: 'Stratos',
+    initials: 'TB',
+  },
+]
+
+export interface TrustedByCompany {
+  name: string
+}
+
+export const TRUSTED_BY: TrustedByCompany[] = [
+  { name: 'Northwind' },
+  { name: 'Helix Labs' },
+  { name: 'Lumen' },
+  { name: 'Orbital' },
+  { name: 'Vertex' },
+  { name: 'Stratos' },
+  { name: 'Quanta' },
+  { name: 'Aperture' },
+]
+
+export interface FAQItem {
+  question: string
+  answer: string
+}
+
+export const FAQ_ITEMS: FAQItem[] = [
+  {
+    question: 'What models power Pulse.ai?',
+    answer:
+      'Pulse routes intelligently between frontier models (GPT-class, Claude-class, Gemini-class, and open-source models) based on the task. Pro and Enterprise customers can pin specific models or bring their own API keys for cost control.',
+  },
+  {
+    question: 'How does the knowledge base stay in sync?',
+    answer:
+      'Connected sources (Notion, Google Drive, GitHub, Slack, Confluence, etc.) are re-indexed on a configurable schedule — every 5 minutes for active workspaces, or on webhooks for real-time updates. Permissions are respected end-to-end.',
+  },
+  {
+    question: 'Is my data used to train models?',
+    answer:
+      'Never. Your conversations, files, and generated content are private to your workspace. We are SOC 2 Type II compliant and offer zero-retention API routing on Enterprise plans.',
+  },
+  {
+    question: 'Can I bring my own model or API key?',
+    answer:
+      'Yes. Pro and Enterprise plans support BYOK (bring your own key) for OpenAI, Anthropic, Google, Azure OpenAI, and self-hosted open-source models via a compatible endpoint.',
+  },
+  {
+    question: 'What does multi-agent workflow actually mean?',
+    answer:
+      'Instead of one AI doing everything poorly, Pulse spins up specialized agents — Planner, Researcher, Builder, Reviewer, Deployer — each with their own tools and prompts. They collaborate in a directed graph you can inspect, edit, and replay.',
+  },
+  {
+    question: 'Can I self-host Pulse.ai?',
+    answer:
+      'Enterprise customers can deploy Pulse in their own VPC on AWS, GCP, or Azure. We provide Helm charts, Terraform modules, and 24/7 support during onboarding.',
+  },
+  {
+    question: 'How does the website generator work?',
+    answer:
+      'Describe the site you want in natural language. Pulse plans the information architecture, drafts copy, designs components in your brand system, and ships a deployable Next.js codebase. You can iterate in chat or edit the code directly.',
+  },
+  {
+    question: 'Do you offer a free trial?',
+    answer:
+      'The Free plan is yours forever with 500 AI messages per month. Pro is free for 14 days — no credit card required. Enterprise customers can request a guided pilot with a dedicated solutions engineer.',
+  },
+]
+
+export interface FooterLink {
+  label: string
+  href: string
+}
+
+export interface FooterSection {
+  title: string
+  links: FooterLink[]
+}
+
+export const FOOTER_SECTIONS: FooterSection[] = [
+  {
+    title: 'Product',
+    links: [
+      { label: 'Features', href: '#features' },
+      { label: 'Pricing', href: '#pricing' },
+      { label: 'Workflow', href: '#workflow' },
+      { label: 'Demo', href: '#demo' },
+      { label: 'Changelog', href: '#' },
+    ],
+  },
+  {
+    title: 'Company',
+    links: [
+      { label: 'About', href: '#' },
+      { label: 'Careers', href: '#' },
+      { label: 'Blog', href: '#' },
+      { label: 'Press', href: '#' },
+      { label: 'Contact', href: '#' },
+    ],
+  },
+  {
+    title: 'Resources',
+    links: [
+      { label: 'Documentation', href: '#' },
+      { label: 'API Reference', href: '#' },
+      { label: 'Community', href: '#' },
+      { label: 'Tutorials', href: '#' },
+      { label: 'Status', href: '#' },
+    ],
+  },
+  {
+    title: 'Legal',
+    links: [
+      { label: 'Privacy', href: '#' },
+      { label: 'Terms', href: '#' },
+      { label: 'Security', href: '#' },
+      { label: 'SOC 2', href: '#' },
+      { label: 'DPA', href: '#' },
+    ],
+  },
+]
+
+/* ============ DASHBOARD DATA ============ */
+
+export interface DashboardNav {
+  id: string
+  label: string
+  icon: LucideIcon
+  badge?: string
+}
+
+export const DASHBOARD_NAV: DashboardNav[] = [
+  { id: 'chat', label: 'AI Chat', icon: MessageSquare },
+  { id: 'files', label: 'Files', icon: FileUp },
+  { id: 'search', label: 'Search', icon: FileSearch },
+  { id: 'generate', label: 'Generate', icon: Sparkles },
+  { id: 'projects', label: 'Projects', icon: KanbanSquare },
+  { id: 'settings', label: 'Settings', icon: ShieldCheck },
+]
+
+export interface ChatThread {
+  id: string
+  title: string
+  preview: string
+  timestamp: string
+  unread?: boolean
+  pinned?: boolean
+}
+
+export const CHAT_THREADS: ChatThread[] = [
+  {
+    id: 't1',
+    title: 'Q3 product launch plan',
+    preview: 'Drafting the launch sequence for the new agent SDK…',
+    timestamp: '2m ago',
+    pinned: true,
+  },
+  {
+    id: 't2',
+    title: 'Refactor auth middleware',
+    preview: 'I reviewed your PR. The JWT refresh logic needs…',
+    timestamp: '1h ago',
+    unread: true,
+  },
+  {
+    id: 't3',
+    title: 'Marketing site copy v3',
+    preview: 'Here are three headline variations for the hero…',
+    timestamp: '3h ago',
+    unread: true,
+  },
+  {
+    id: 't4',
+    title: 'Customer interview synthesis',
+    preview: 'Extracted 14 themes from the 8 transcripts you uploaded…',
+    timestamp: 'Yesterday',
+  },
+  {
+    id: 't5',
+    title: 'Database schema review',
+    preview: 'The many-to-many on `tags` should be normalized…',
+    timestamp: 'Yesterday',
+  },
+  {
+    id: 't6',
+    title: 'Onboarding flow redesign',
+    preview: 'Wireframes attached. Three screens, mobile-first…',
+    timestamp: '2d ago',
+  },
+  {
+    id: 't7',
+    title: 'Competitor analysis — Q2',
+    preview: 'Pulled pricing pages from 12 competitors. Summary…',
+    timestamp: '3d ago',
+  },
+  {
+    id: 't8',
+    title: 'Investor update — May',
+    preview: 'Outlined the deck structure. Eight slides, focus…',
+    timestamp: '5d ago',
+  },
+]
+
+export interface ChatMessage {
+  id: string
+  role: 'user' | 'assistant'
+  content: string
+  timestamp: string
+  citations?: { label: string; ref: string }[]
+}
+
+export const CHAT_MESSAGES: ChatMessage[] = [
+  {
+    id: 'm1',
+    role: 'user',
+    content:
+      'I need to ship a landing page for our new agent SDK by Friday. Can you draft the hero copy, suggest three feature bullets, and scaffold the Next.js page?',
+    timestamp: '10:42 AM',
+  },
+  {
+    id: 'm2',
+    role: 'assistant',
+    content:
+      "On it. Here's a draft for the hero — let me know which direction resonates, then I'll spin up the Next.js scaffold with three feature cards below.\n\n**Headline options:**\n1. \"Agents that ship, not just demo.\"\n2. \"One SDK. Every model. Production-ready.\"\n3. \"The fastest path from prompt to production.\"\n\nI'd lean toward option 2 — it sets up the feature bullets cleanly.",
+    timestamp: '10:42 AM',
+    citations: [
+      { label: 'Brand voice guide', ref: 'notion://brand-voice' },
+      { label: 'Q3 positioning doc', ref: 'gdocs://q3-positioning' },
+    ],
+  },
+  {
+    id: 'm3',
+    role: 'user',
+    content: 'Option 2. Now generate the page — keep it dark, minimal, with a purple accent.',
+    timestamp: '10:44 AM',
+  },
+  {
+    id: 'm4',
+    role: 'assistant',
+    content:
+      "Scaffolded. Three files created:\n\n• `app/page.tsx` — hero + feature grid + CTA\n• `components/hero.tsx` — animated headline, gradient orb\n• `components/feature-card.tsx` — reusable bento tile\n\nPreview deployed to `pulse-preview-9f2.vercel.app`. Want me to wire up email capture next?",
+    timestamp: '10:44 AM',
+    citations: [{ label: 'Design tokens', ref: 'figma://design-tokens' }],
+  },
+]
+
+export interface FileItem {
+  id: string
+  name: string
+  type: 'pdf' | 'doc' | 'sheet' | 'image' | 'code' | 'audio'
+  size: string
+  modified: string
+  source?: 'upload' | 'notion' | 'drive' | 'github'
+}
+
+export const FILE_ITEMS: FileItem[] = [
+  { id: 'f1', name: 'Q3-positioning.pdf', type: 'pdf', size: '2.4 MB', modified: '2h ago', source: 'upload' },
+  { id: 'f2', name: 'Customer-interviews/', type: 'doc', size: '8 files', modified: '5h ago', source: 'drive' },
+  { id: 'f3', name: 'agent-sdk-spec.md', type: 'doc', size: '48 KB', modified: 'Yesterday', source: 'github' },
+  { id: 'f4', name: 'brand-tokens.json', type: 'code', size: '12 KB', modified: 'Yesterday', source: 'github' },
+  { id: 'f5', name: 'logo-system.fig', type: 'image', size: '6.1 MB', modified: '2d ago', source: 'drive' },
+  { id: 'f6', name: 'pricing-model-v3.xlsx', type: 'sheet', size: '94 KB', modified: '3d ago', source: 'upload' },
+  { id: 'f7', name: 'onboarding-call.mp3', type: 'audio', size: '18 MB', modified: '4d ago', source: 'upload' },
+  { id: 'f8', name: 'competitor-pricing/', type: 'doc', size: '12 files', modified: '5d ago', source: 'notion' },
+]
+
+export interface Project {
+  id: string
+  name: string
+  description: string
+  status: 'active' | 'review' | 'shipped' | 'planning'
+  progress: number
+  members: number
+  due: string
+  agents: string[]
+}
+
+export const PROJECTS: Project[] = [
+  {
+    id: 'p1',
+    name: 'Agent SDK launch site',
+    description: 'Marketing site + docs for the v1 release.',
+    status: 'active',
+    progress: 78,
+    members: 4,
+    due: 'Jun 28',
+    agents: ['Planner', 'Builder', 'Reviewer'],
+  },
+  {
+    id: 'p2',
+    name: 'Customer interview synthesis',
+    description: '8 transcripts → 14 themes → 1 report.',
+    status: 'review',
+    progress: 92,
+    members: 2,
+    due: 'Jun 24',
+    agents: ['Researcher', 'Writer'],
+  },
+  {
+    id: 'p3',
+    name: 'Internal docs migration',
+    description: 'Confluence → Pulse knowledge base.',
+    status: 'shipped',
+    progress: 100,
+    members: 3,
+    due: 'Jun 18',
+    agents: ['Migrator'],
+  },
+  {
+    id: 'p4',
+    name: 'Pricing page A/B test',
+    description: 'Two variations, traffic split, 14-day window.',
+    status: 'planning',
+    progress: 22,
+    members: 5,
+    due: 'Jul 12',
+    agents: ['Planner', 'Builder', 'Reviewer', 'Deployer'],
+  },
+  {
+    id: 'p5',
+    name: 'Brand refresh — icons',
+    description: '300 icons in the new system, all formats.',
+    status: 'active',
+    progress: 64,
+    members: 2,
+    due: 'Jul 02',
+    agents: ['Builder'],
+  },
+  {
+    id: 'p6',
+    name: 'Onboarding flow redesign',
+    description: 'Mobile-first, three screens, shipping July.',
+    status: 'active',
+    progress: 41,
+    members: 4,
+    due: 'Jul 18',
+    agents: ['Planner', 'Builder', 'Reviewer'],
+  },
+]
