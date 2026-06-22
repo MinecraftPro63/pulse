@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) Yes, there is a 'New chat' button as a box with a dropdown chevron (down arrow) at the top of the sidebar.  \n2) Yes, there is a collapse button (panel icon) at the top right of the sidebar (visible as a small icon next to the \"AI Chat\" header).  \n3) Under Workspace, the nav items shown are: Search, Generate, Projects. There is no 'Files' item.  \n4) In the Pinned and Recent chat sections, each chat shows ONLY the title and time (no description/preview text).  \n5) Yes, there is a profile area at the bottom with 'Pulse Admin' (displayed as \"Pulse Admin\" with \"Pro plan\" and \"Settings\" below it, alongside a profile icon).",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782170715,
+  "id": "202606230725116e3a59d5020441d4",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202606230725116e3a59d5020441d4",
+  "usage": {
+    "completion_tokens": 168,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1100,
+    "prompt_tokens_details": {
+      "cached_tokens": 7
+    },
+    "total_tokens": 1268
+  }
+}

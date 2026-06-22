@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Based on the dashboard mockup preview in the landing page:  \n\n1. **Sidebar \"New chat\" button with dropdown chevron**: Yes. The sidebar shows a \"New chat\" button with a downward-facing chevron (arrow) icon, indicating a dropdown.  \n2. **Pinned/Recent chat sections (title + time only)**: Yes. The sidebar displays \"Pinned\" and \"Recent\" sections, with chat entries showing only the title and timestamp (no description text).  \n3. **User message (gray bubble, right-aligned)**: Yes. User messages appear as gray bubbles aligned to the right.  \n4. **AI message (plain text, no avatar/name/box)**: Yes. AI messages are displayed as plain text without an avatar, name, or border around the text.  \n5. **\"Wrote 3 files\" row with lightning bolt icon**: Yes. There is a row labeled \"Wrote 3 files\" accompanied by a lightning bolt (⚡) icon.  \n6. **\"Todos\" row with 2/4 badge**: Yes. A \"Todos\" row includes a \"2/4\" badge (indicating progress/completion).  \n7. **Token counts visible**: Yes. Token counts (e.g., \"38 tokens\", \"52 tokens\") are visible in the chat interface.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782170665,
+  "id": "202606230724178fb9334fe95c437a",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202606230724178fb9334fe95c437a",
+  "usage": {
+    "completion_tokens": 276,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 6097,
+    "prompt_tokens_details": {
+      "cached_tokens": 7
+    },
+    "total_tokens": 6373
+  }
+}

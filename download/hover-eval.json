@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "At the top of the very narrow collapsed sidebar on the left, the icon showing is the **panel/sidebar expand icon** (two rectangles with an arrow). This icon is positioned at the top of the narrow sidebar, indicating the ability to expand the sidebar. The Pulse.ai logo (square with a waveform line) is not visible in this collapsed state at the top of the sidebar.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782170811,
+  "id": "20260623072645759fb2cef5044b58",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623072645759fb2cef5044b58",
+  "usage": {
+    "completion_tokens": 77,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1045,
+    "prompt_tokens_details": {
+      "cached_tokens": 7
+    },
+    "total_tokens": 1122
+  }
+}

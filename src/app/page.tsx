@@ -35,6 +35,7 @@ export default function Home() {
   const [activePage, setActivePage] = React.useState<DashboardPage>('chat')
   const [activeThread, setActiveThread] = React.useState<string>('t1')
   const [mobileSidebarOpen, setMobileSidebarOpen] = React.useState(false)
+  const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
 
   // Sync URL hash so the user can deep-link
   React.useEffect(() => {
@@ -113,6 +114,8 @@ export default function Home() {
               onExit={exitToLanding}
               mobileOpen={mobileSidebarOpen}
               onMobileOpenChange={setMobileSidebarOpen}
+              collapsed={sidebarCollapsed}
+              onCollapsedChange={setSidebarCollapsed}
             />
             <div className="flex flex-1 flex-col overflow-hidden">
               <Topbar

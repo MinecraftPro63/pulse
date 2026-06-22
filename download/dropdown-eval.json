@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "The screenshot shows a dark-themed interface for an AI chat application (labeled \"AI Chat\" at the top). A dropdown menu is open, triggered by the \"New chat\" button (with a plus icon) in the left sidebar.  \n\n### Dropdown Menu Options:  \nThe menu displays three items:  \n1. **\"New chat\"** (with a chat icon) – labeled \"Single AI conversation\" below it.  \n2. **\"New agent\"** (with an agent/workflow icon) – labeled \"Multi-agent workflow\" below it.  \n3. **\"Projects\"** (with a project icon) – no sub-label visible.  \n\n\nThe rest of the interface includes a sidebar with \"Pinned\" and \"Recent\" sections (showing items like \"Q3 product launch plan\" and \"Refactor auth middleware\"), a main chat area with a \"Q3 product launch plan\" task list, and a bottom input field for typing queries.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782170853,
+  "id": "20260623072730fa74ec61d702446d",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623072730fa74ec61d702446d",
+  "usage": {
+    "completion_tokens": 197,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1007,
+    "prompt_tokens_details": {
+      "cached_tokens": 7
+    },
+    "total_tokens": 1204
+  }
+}

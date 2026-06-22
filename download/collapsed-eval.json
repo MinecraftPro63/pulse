@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "This dashboard has a **collapsed sidebar** that is very narrow (approximately 50px wide) and operates in an icon - only mode. Here's a detailed breakdown:  \n\n1. **Sidebar width**: Yes, the sidebar is very narrow (about 50px wide), taking up minimal horizontal space.  \n2. **Icons only (no text)**: Yes, the sidebar displays only icons—no text labels are visible.  \n3. **Logo icon at the top**: Yes, there’s a logo - style icon (a circular icon with a “+” symbol) at the top of the sidebar.  \n4. **Nav icons below**: Yes, below the logo, there are navigation icons (e.g., a document - like icon, a star - like icon, a grid - like icon, and others) for different sections/features.  \n5. **Profile avatar at the bottom**: Yes, at the bottom of the sidebar, there’s a profile avatar (a circular icon with “PA” or similar initials) and another smaller icon next to it.  \n6. **Main chat area wider now**: Yes, with the sidebar collapsed, the main chat area (including the “Q3 product launch plan” content, todos, and the input field) occupies a significantly wider portion of the screen, maximizing the space for the primary content.  \n\nThe overall design is dark - themed, with the sidebar’s minimal width and icon - only layout prioritizing screen real estate for the main chat and task - related content.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782170768,
+  "id": "202606230726036d68a4106ec64a2f",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202606230726036d68a4106ec64a2f",
+  "usage": {
+    "completion_tokens": 309,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1069,
+    "prompt_tokens_details": {
+      "cached_tokens": 6
+    },
+    "total_tokens": 1378
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Based on the provided image, I cannot verify any of the specific dashboard mockup details you're asking about. The image shows a landing page for Pulse.ai with a dark background, navigation menu, and hero section text (\"One workspace. Infinite intelligence.\"), but it does not display the dashboard mockup with sidebar, chat interface, or any of the specific UI elements you're asking to verify (sidebar buttons, chat bubbles, token counts, etc.). The image appears to be a marketing landing page rather than a dashboard interface.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782170628,
+  "id": "20260623072345f336fe65e82145c4",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623072345f336fe65e82145c4",
+  "usage": {
+    "completion_tokens": 107,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1134,
+    "prompt_tokens_details": {
+      "cached_tokens": 6
+    },
+    "total_tokens": 1241
+  }
+}

@@ -388,12 +388,8 @@ function MessageMeta({ message, align }: { message: ChatMessage; align: 'left' |
         align === 'right' ? 'justify-end' : 'justify-start'
       )}
     >
-      <span>{message.timestamp}</span>
       {typeof message.tokens === 'number' && (
-        <>
-          <span className="text-border">·</span>
-          <span>{message.tokens} tokens</span>
-        </>
+        <span>{message.tokens} tokens</span>
       )}
     </div>
   )

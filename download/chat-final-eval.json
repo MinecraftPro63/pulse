@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) Yes, the user message (\"I need to ship a landing page for our new agent SDK by Friday...\") is a gray bubble that is right - aligned.  \n2) Yes, the AI message (the text starting with \"On it. Here's a draft for the hero...\") is plain text with no avatar, no name, and no box/border.  \n3) Yes, below each message, there is only a token count (e.g., \"38 tokens\") with no timestamp.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782170899,
+  "id": "202606230728175bcdaf83ed6b441e",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202606230728175bcdaf83ed6b441e",
+  "usage": {
+    "completion_tokens": 106,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1051,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 1157
+  }
+}

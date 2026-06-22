@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "The sidebar is **expanded** (wide). It shows text labels (e.g., \"New chat\", \"WORKSPACE\", \"Search\", \"Generate\", \"Projects\", \"PINNED\", \"RECENT\"), pinned/recent chat lists (e.g., \"Q3 product launch plan\", \"Refactor auth middleware\"), and additional details (like timestamps, usage info, and user profile sections) — not just icon - only.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782170827,
+  "id": "2026062307270657f5a056883d4202",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "2026062307270657f5a056883d4202",
+  "usage": {
+    "completion_tokens": 88,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1012,
+    "prompt_tokens_details": {
+      "cached_tokens": 6
+    },
+    "total_tokens": 1100
+  }
+}
