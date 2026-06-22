@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Yes, there is a toast notification visible. It says \"Share link copied to clipboard.\"",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782171820,
+  "id": "2026062307433959117691bba64b31",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "2026062307433959117691bba64b31",
+  "usage": {
+    "completion_tokens": 21,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 993,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 1014
+  }
+}

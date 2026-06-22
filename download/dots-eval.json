@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "The screenshot shows a dark - themed AI chat application interface. On the right side of the screen, there is a dropdown menu that is open. This dropdown menu presents two options: “Pin chat” (accompanied by a pin icon) and “Delete chat” (accompanied by a trash can icon, with the text in red to indicate a destructive action).",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782171755,
+  "id": "202606230742298de503ba9070429e",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202606230742298de503ba9070429e",
+  "usage": {
+    "completion_tokens": 74,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1001,
+    "prompt_tokens_details": {
+      "cached_tokens": 5
+    },
+    "total_tokens": 1075
+  }
+}

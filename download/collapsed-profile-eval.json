@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Yes, there is a dropdown menu open. It is positioned in the bottom - left corner of the screenshot. The dropdown menu shows the following options: \"Pulse Admin\" (with the email \"admin@pulse.ai\" below it), \"Settings\", \"Upgrade to Enterprise\", and \"Back to website\".",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782171856,
+  "id": "202606230744150782ec3b6a4e4633",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202606230744150782ec3b6a4e4633",
+  "usage": {
+    "completion_tokens": 65,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 999,
+    "prompt_tokens_details": {
+      "cached_tokens": 5
+    },
+    "total_tokens": 1064
+  }
+}

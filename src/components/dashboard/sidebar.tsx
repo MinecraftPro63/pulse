@@ -18,6 +18,10 @@ import {
   Sparkles,
   Bot,
   ChevronDown,
+  MoreVertical,
+  Share,
+  Trash2,
+  Pin as PinIcon,
 } from 'lucide-react'
 import { DASHBOARD_NAV, CHAT_THREADS, type ChatThread } from '@/lib/constants'
 import { Logo } from '@/components/shared/logo'
@@ -27,7 +31,9 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
+  DropdownMenuSeparator,
 } from '@/components/ui/dropdown-menu'
+import { useToast } from '@/hooks/use-toast'
 import { cn } from '@/lib/utils'
 
 interface SidebarProps {
@@ -345,54 +351,72 @@ export function Sidebar({
             </button>
           )}
 
-          {/* Profile row — click → Settings */}
-          <button
-            onClick={() => {
-              onNavigate('settings')
-              onMobileOpenChange(false)
-            }}
-            className={cn(
-              'mt-1 flex items-center rounded-md transition-colors hover:bg-accent',
-              collapsed ? 'justify-center px-0 py-2' : 'gap-2.5 px-2 py-2 text-left',
-              active === 'settings' && 'bg-accent'
-            )}
-            title={collapsed ? 'Settings' : undefined}
-          >
-            <div
-              className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] font-semibold text-background"
-              style={{ background: 'var(--foreground)' }}
+          {/* Profile row — click opens dropdown with Settings / Upgrade / Back to website */}
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button
+                className={cn(
+                  'mt-1 flex w-full items-center rounded-md transition-colors hover:bg-accent',
+                  collapsed ? 'justify-center px-0 py-2' : 'gap-2.5 px-2 py-2 text-left',
+                  active === 'settings' && 'bg-accent'
+                )}
+                title={collapsed ? 'Account' : undefined}
+              >
+                <div
+                  className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] font-semibold text-background"
+                  style={{ background: 'var(--foreground)' }}
+                >
+                  PA
+                </div>
+                {!collapsed && (
+                  <div className="min-w-0 flex-1">
+                    <div className="truncate text-[12px] font-medium text-foreground">
+                      Pulse Admin
+                    </div>
+                    <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
+                      <span>Pro plan</span>
+                      <span className="text-border">·</span>
+                      <span>Account</span>
+                    </div>
+                  </div>
+                )}
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent
+              side={collapsed ? 'right' : 'top'}
+              align="start"
+              className="w-52"
             >
-              PA
-            </div>
-            {!collapsed && (
-              <div className="min-w-0 flex-1">
-                <div className="truncate text-[12px] font-medium text-foreground">
-                  Pulse Admin
-                </div>
-                <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                  <span>Pro plan</span>
-                  <span className="text-border">·</span>
-                  <span className="flex items-center gap-0.5">
-                    <SettingsIcon className="h-2.5 w-2.5" />
-                    Settings
-                  </span>
-                </div>
+              <div className="px-2 py-1.5">
+                <div className="text-sm font-semibold">Pulse Admin</div>
+                <div className="text-xs text-muted-foreground">admin@pulse.ai</div>
               </div>
-            )}
-          </button>
-
-          {/* Back to website */}
-          <button
-            onClick={onExit}
-            className={cn(
-              'mt-1 flex items-center rounded-md text-[11px] text-muted-foreground transition-colors hover:bg-accent hover:text-foreground',
-              collapsed ? 'justify-center px-0 py-2' : 'gap-2 px-2 py-1.5'
-            )}
-            title={collapsed ? 'Back to website' : undefined}
-          >
-            <LogOut className="h-3 w-3" />
-            {!collapsed && <span>Back to website</span>}
-          </button>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem
+                onClick={() => {
+                  onNavigate('settings')
+                  onMobileOpenChange(false)
+                }}
+              >
+                <SettingsIcon className="mr-2 h-4 w-4" />
+                Settings
+              </DropdownMenuItem>
+              <DropdownMenuItem
+                onClick={() => {
+                  onNavigate('settings')
+                  onMobileOpenChange(false)
+                }}
+              >
+                <Sparkles className="mr-2 h-4 w-4" />
+                Upgrade to Enterprise
+              </DropdownMenuItem>
+              <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={onExit}>
+                <LogOut className="mr-2 h-4 w-4" />
+                Back to website
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
         </div>
       </aside>
     </>
@@ -451,9 +475,12 @@ interface TopbarProps {
 }
 
 export function Topbar({ title, onOpenSidebar, onExit }: TopbarProps) {
+  const { toast } = useToast()
+
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-border/60 bg-background/70 px-4 backdrop-blur-xl sm:px-6">
-      <div className="flex items-center gap-3">
+      {/* LEFT: Back + Title + Upgrade pill */}
+      <div className="flex items-center gap-3 min-w-0">
         <button
           onClick={onOpenSidebar}
           className="rounded-md p-1.5 text-muted-foreground hover:bg-accent lg:hidden"
@@ -469,10 +496,20 @@ export function Topbar({ title, onOpenSidebar, onExit }: TopbarProps) {
           Back
         </button>
         <div className="hidden h-4 w-px bg-border lg:block" />
-        <h1 className="text-sm font-semibold text-foreground sm:text-base">{title}</h1>
+        <h1 className="truncate text-sm font-semibold text-foreground sm:text-base">{title}</h1>
+
+        {/* Upgrade pill — left side */}
+        <button
+          onClick={() => toast({ title: 'Upgrade', description: 'Redirecting to billing…' })}
+          className="hidden items-center gap-1.5 rounded-full border border-border/60 bg-card/40 px-3 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:flex"
+        >
+          <Sparkles className="h-3 w-3" />
+          Upgrade
+        </button>
       </div>
 
-      <div className="flex items-center gap-2">
+      {/* RIGHT: Search + Share + Three-dots (more) */}
+      <div className="flex items-center gap-1.5 shrink-0">
         {/* Search */}
         <button className="hidden items-center gap-2 rounded-lg border border-border/60 bg-card/40 px-3 py-1.5 text-xs text-muted-foreground hover:bg-card md:flex">
           <Search className="h-3.5 w-3.5" />
@@ -482,36 +519,43 @@ export function Topbar({ title, onOpenSidebar, onExit }: TopbarProps) {
           </kbd>
         </button>
 
-        {/* Notifications */}
+        {/* Share */}
         <button
-          className="relative rounded-lg p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
-          aria-label="Notifications"
+          onClick={() => toast({ title: 'Share chat', description: 'Share link copied to clipboard.' })}
+          className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          aria-label="Share chat"
+          title="Share chat"
         >
-          <Bell className="h-4 w-4" />
-          <span className="absolute right-1.5 top-1.5 h-1.5 w-1.5 rounded-full bg-foreground" />
+          <Share className="h-4 w-4" />
         </button>
 
-        {/* Settings shortcut */}
-        <button
-          className="rounded-lg p-2 text-muted-foreground hover:bg-accent hover:text-foreground"
-          aria-label="Settings"
-        >
-          <SettingsIcon className="h-4 w-4" />
-        </button>
-
-        {/* User avatar */}
-        <div className="flex items-center gap-2 pl-1">
-          <div
-            className="grid h-8 w-8 place-items-center rounded-full text-xs font-semibold text-background"
-            style={{ background: 'var(--foreground)' }}
-          >
-            PA
-          </div>
-          <div className="hidden text-left sm:block">
-            <div className="text-xs font-semibold leading-tight">Pulse Admin</div>
-            <div className="text-[10px] text-muted-foreground">Pro plan</div>
-          </div>
-        </div>
+        {/* Three-dots: Pin / Delete */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className="rounded-lg p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+              aria-label="More options"
+              title="More options"
+            >
+              <MoreVertical className="h-4 w-4" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-44">
+            <DropdownMenuItem
+              onClick={() => toast({ title: 'Chat pinned', description: `"${title}" pinned to the top.` })}
+            >
+              <PinIcon className="mr-2 h-4 w-4" />
+              Pin chat
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              className="text-destructive focus:text-destructive"
+              onClick={() => toast({ title: 'Chat deleted', description: `"${title}" has been deleted.` })}
+            >
+              <Trash2 className="mr-2 h-4 w-4" />
+              Delete chat
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </header>
   )

@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) **User avatar/profile (with 'Pulse Admin' name) on the TOP RIGHT?**  \n   No, there is no user avatar/profile on the top right. The top right contains a search bar, upload icon, and three-dots menu (no avatar).  \n\n2) **Settings gear icon on the top right?**  \n   No, there is no settings gear icon on the top right. The top right has a search bar, upload icon, and three-dots menu (no gear).  \n\n3) **Notifications bell on the top right?**  \n   No, there is no notifications bell on the top right. The top right has a search bar, upload icon, and three-dots menu (no bell).  \n\n4) **'Upgrade' pill button on the LEFT side (near the title)?**  \n   Yes, there is an \"Upgrade\" pill button on the left side, positioned between the \"Back\" arrow and the \"AI Chat\" title.  \n\n5) **Share icon on the right side?**  \n   Yes, there is a share icon (upload arrow) on the right side, located next to the search bar and three-dots menu.  \n\n6) **Three-dots (more options) icon on the right side?**  \n   Yes, there is a three-dots (more options) icon on the right side, positioned at the far right of the top bar.  \n\n7) **User avatar/profile in the BOTTOM LEFT sidebar?**  \n   Yes, there is a user avatar/profile in the bottom left sidebar. It shows a circular avatar with the letter \"N\" and the text \"Pulse Admin\" below it, along with \"Pro plan\" and \"Account\" links.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782171721,
+  "id": "202606230741547108595a50ed4f82",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202606230741547108595a50ed4f82",
+  "usage": {
+    "completion_tokens": 358,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1131,
+    "prompt_tokens_details": {
+      "cached_tokens": 7
+    },
+    "total_tokens": 1489
+  }
+}
