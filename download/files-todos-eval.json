@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "### 1) \"Wrote N files\" Row with Lightning Bolt Icon  \nYes, there is a row with a lightning bolt icon. The exact text is: **\"Wrote 3 files\"** (with a downward arrow icon next to it, indicating it can be expanded/collapsed).  \n\n\n### 2) \"Create file X\" Entries Below \"Wrote 3 files\"  \nYes, there are three \"Create file X\" entries listed below the \"Wrote 3 files\" row. They are:  \n- `Create file app/page.tsx`  \n- `Create file components/hero.tsx`  \n- `Create file components/feature-card.tsx`  \n\n\n### 3) \"Todos\" Row with Count Badge  \nYes, there is a \"Todos\" row with a count badge. The exact text is: **\"Todos 2/4\"** (with a downward arrow icon next to it, indicating it can be expanded/collapsed).  \n\n\n### 4) Todo Items with Circle/Checkmark Icons  \nYes, there are four todo items listed under the \"Todos\" section. Each has a circle icon (uncompleted) or checkmark (completed). The items are:  \n- `Draft hero copy` (circle icon, uncompleted)  \n- `Scaffold Next.js page` (circle icon, uncompleted)  \n- `Wire up email capture` (circle icon, uncompleted)  \n- `Generate OG Image` (circle icon, uncompleted)  \n\n\n### 5) \"Done\" Indicator  \nYes, there is a \"Done\" indicator. It appears as a checkmark icon followed by the text **\"Done 3 create\"** (located below the \"Create file X\" entries, indicating 3 file creations are complete).",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782167688,
+  "id": "202606230634435e0a16e453824354",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202606230634435e0a16e453824354",
+  "usage": {
+    "completion_tokens": 366,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1090,
+    "prompt_tokens_details": {
+      "cached_tokens": 5
+    },
+    "total_tokens": 1456
+  }
+}

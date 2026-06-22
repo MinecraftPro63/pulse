@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "The 'Wrote 3 files' section is **expanded** (showing individual file entries). In that section, you can see three file entries listed:  \n- \"Create file app/page.tsx\"  \n- \"Create file components/hero.tsx\"  \n- \"Create file components/feature-card.tsx\"  \n\nBelow these entries, there’s a \"Done\" status with \"3 create\" (indicating the 3 files were created).",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782167828,
+  "id": "202606230637050a433fa1bf7a414e",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202606230637050a433fa1bf7a414e",
+  "usage": {
+    "completion_tokens": 93,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1025,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 1118
+  }
+}

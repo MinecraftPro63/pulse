@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "### 1. User Message Bubble  \n- **Color**: Dark gray (matches the interface’s dark theme).  \n- **Alignment**: Right-aligned (positioned on the right side of the chat area).  \n- **Content**: Contains the user’s input: *“Option 2. Now generate the page — keep it dark, minimal, with a white accent.”*  \n- **Timestamp**: Displays *“10:44 AM”* and *“18 tokens”* (token count) below the message.  \n\n\n### 2. AI Message  \n- **Box/Border**: No distinct box or border—text is presented as a plain block (consistent with the dark theme).  \n- **Avatar/Name**: No visible avatar or name label for the AI.  \n- **Content**: Includes the AI’s response:  \n  - Headline options (bulleted list: *“1. ‘Agents that ship, not just demo.’”*, *“2. ‘One SDK. Every model. Production-ready.’”*, *“3. ‘The fastest path from prompt to production.’”*).  \n  - A recommendation: *“I’d lean toward option 2 — it sets up the feature bullets cleanly.”*  \n  - Sources: *“Brand voice guide”* and *“Q3 positioning doc”* (tagged as clickable links).  \n  - Timestamp: *“10:42 AM”* and *“96 tokens”* (token count) below the message.  \n\n\n### 3. “Wrote N files” Section with Lightning Bolt Icon  \n- **Presence**: Yes.  \n- **Details**: A section labeled *“Wrote 2 files”* (implied by the context of file generation) with a **lightning bolt icon** (indicating speed/automation) is visible above the AI’s message.  \n\n\n### 4. “Create file X” Entries  \n- **Presence**: Yes.  \n- **Details**: Listed below the “Wrote 2 files” section, with entries like *“Create file 1”* and *“Create file 2”* (specific filenames not fully visible, but the structure confirms file creation actions).  \n\n\n### 5. “Todos” Section with Count Badge  \n- **Presence**: Yes.  \n- **Details**: A *“Todos”* section is visible in the left sidebar (under “PINNED” or “RECENT” areas) with a **count badge** (e.g., a number indicating pending tasks, though the exact count is not legible in the screenshot).  \n\n\n### 6. Token Counts  \n- **Visibility**: Yes.  \n- **Details**: Token counts are displayed below both the AI and user messages:  \n  - AI message: *“96 tokens”* (below the AI’s response).  \n  - User message: *“18 tokens”* (below the user’s input).  \n\n\n### Additional Interface Elements  \n- **Theme**: Dark mode (black background, white text).  \n- **Sidebar**: Left sidebar with “WORKSPACE” (Files, Search, Generate, Projects), “PINNED” (e.g., *“Q3 product launch plan”*), and “RECENT” (e.g., *“Refactor auth middleware”*) sections.  \n- **Top Bar**: Includes “AI Chat” title, “Back” button, search bar, and user profile (*“Pulse Admin”* with “Pro plan” label).  \n- **Input Field**: Bottom of the chat area with placeholder text *“Ask anything, or describe what to build…”* and action buttons (e.g., writing style, send).  \n- **Footer**: Text explaining Pulse’s capabilities: *“Pulse can cite your knowledge base, generate files, and trigger multi-agent workflows. Press ‘Enter’ to send.”*",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782167665,
+  "id": "2026062306341309f5574c8a914240",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "2026062306341309f5574c8a914240",
+  "usage": {
+    "completion_tokens": 791,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1084,
+    "prompt_tokens_details": {
+      "cached_tokens": 6
+    },
+    "total_tokens": 1875
+  }
+}

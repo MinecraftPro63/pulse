@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1. (a) USER, (b) I need to ship a landing page for our new agent SDK by Friday. Can you draft the hero copy, suggest three feature bullets, and scaffold the Next.js page?, (c) bubble/box, (d) Yes  \n2. (a) AI, (b) On it. Here's a draft for the hero — let me know which direction resonates, then I'll spin up the Next.js scaffold with three feature cards below., (c) plain text, (d) No  \n3. (a) AI, (b) Headline options: 1. \"Agents that ship, not just demo.\" 2. \"One SDK. Every model. Production-ready.\" 3. \"The fastest path from prompt to production.\", (c) plain text, (d) No",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782167560,
+  "id": "20260623063236d6fe416529d5416d",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623063236d6fe416529d5416d",
+  "usage": {
+    "completion_tokens": 175,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1028,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 1203
+  }
+}

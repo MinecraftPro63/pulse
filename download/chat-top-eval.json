@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "The chat interface (top of conversation) contains the following messages, from top to bottom:  \n\n1. **User message**:  \n   - Text: *\"Q3 product launch plan\"* (with a document icon)  \n   - Subtext: *\"Drafting the launch sequence for the new agent SDK...\"*  \n   - Style: Shown as a bubble with a lighter gray shade (matching the sidebar’s selected chat color).  \n   - Token count: Not visible under this message.  \n\n2. **AI message**:  \n   - Text: *\"Done\"* (with a checkmark icon) and *\"3 create\"*  \n   - Style: Plain text, with no avatar, name, or border/box.  \n   - Token count: Not visible under this message.  \n\n3. **AI message**:  \n   - Text: *\"Todos 2/4\"* (with a list icon)  \n   - Style: Plain text, with no avatar, name, or border/box.  \n   - Token count: Not visible under this message.  \n\n4. **AI message**:  \n   - Text: A list of tasks: *\"Draft hero copy\"*, *\"Scaffold Next.js page\"*, *\"Wire up email capture\"*, *\"Generate OG Image\"* (each with a circle icon)  \n   - Style: Plain text, with no avatar, name, or border/box.  \n   - Token count: Not visible under this message.  \n\n5. **AI message**:  \n   - Text: *\"Sources: Design tokens\"*  \n   - Subtext: *\"10:44 AM\"* and *\"52 tokens\"*  \n   - Style: Plain text, with no avatar, name, or border/box.  \n   - Token count: Visible under this message (52 tokens).  \n\n\n### Verification of Requirements:  \n1. **User messages as lighter gray bubbles**: Yes, the user’s \"Q3 product launch plan\" message is a lighter gray bubble matching the sidebar’s selected chat color.  \n2. **AI messages as plain text (no avatar/name/border)**: Yes, all AI messages (e.g., \"Done\", \"Todos 2/4\", task list, \"Sources: Design tokens\") are plain text without avatars, names, or borders/boxes.  \n3. **Token count visible under each message**: No, only the final AI message (\"Sources: Design tokens\") has a visible token count (52 tokens); other messages do not.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782167441,
+  "id": "202606230630344ac3908d0990449d",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202606230630344ac3908d0990449d",
+  "usage": {
+    "completion_tokens": 504,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1057,
+    "prompt_tokens_details": {
+      "cached_tokens": 6
+    },
+    "total_tokens": 1561
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1. (a) AI, (b) Drafting the launch sequence for the new agent SDK..., (c) plain text, (d) No token count visible below  \n2. (a) AI, (b) Done 3 create, (c) plain text, (d) No token count visible below  \n3. (a) AI, (b) Todos 2/4, (c) plain text, (d) No token count visible below  \n4. (a) AI, (b) Draft hero copy, (c) plain text, (d) No token count visible below  \n5. (a) AI, (b) Scaffold Next.js page, (c) plain text, (d) No token count visible below  \n6. (a) AI, (b) Wire up email capture, (c) plain text, (d) No token count visible below  \n7. (a) AI, (b) Generate OG Image, (c) plain text, (d) No token count visible below  \n8. (a) AI, (b) Sources: Design tokens, (c) plain text, (d) No token count visible below  \n9. (a) AI, (b) 10:44 AM 52 tokens, (c) plain text, (d) Yes, \"52 tokens\" is visible",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782167481,
+  "id": "2026062306311691931ec369fb4741",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "2026062306311691931ec369fb4741",
+  "usage": {
+    "completion_tokens": 284,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1042,
+    "prompt_tokens_details": {
+      "cached_tokens": 7
+    },
+    "total_tokens": 1326
+  }
+}

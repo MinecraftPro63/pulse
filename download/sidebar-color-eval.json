@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "The selected chat item \"Q3 product launch plan\" has a **darker background** (a darker shade of gray/black) compared to the non - selected chat items in the left sidebar. The non - selected items have a lighter background (closer to the main sidebar's dark gray). The selected item is darker than the others.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782167589,
+  "id": "20260623063302d11cb5ed1923489b",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623063302d11cb5ed1923489b",
+  "usage": {
+    "completion_tokens": 71,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1052,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 1123
+  }
+}

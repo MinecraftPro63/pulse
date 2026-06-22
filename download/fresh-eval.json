@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "The screenshot displays a dark-themed AI chat interface, likely from a tool named \"Pulse\" (visible in the top-left corner). The top portion of the chat conversation is focused on a project titled **\"Q3 product launch plan\"** (with an info icon next to it), described as *\"Drafting the launch sequence for the new agent SDK...\"*.  \n\n### Top Navigation & Header:  \n- **Left sidebar**: Contains \"WORKSPACE\" section with options: *Files, Search, Generate, Projects*; a \"PINNED\" section with the \"Q3 product launch plan\" item (labeled \"2m ago\" and truncated description); and a \"RECENT\" section with \"Refactor auth middleware\" (labeled \"1h ago\" with a partial description).  \n- **Top bar**: Includes a \"Back\" arrow, \"AI Chat\" title, a search bar (\"Search...\"), keyboard shortcut hint (\"⌘K\"), notification bell, settings gear, and a user profile (\"Pulse Admin\" with \"Pro plan\" label).  \n- **Right side of header**: Shows \"4 agents\" and a \"GPT-class\" dropdown.  \n\n\n### Chat Content (Top Portion):  \n- **Status indicators**: A \"Done\" checkmark, \"3 create\" text, and a \"Todos 2/4\" section (with a dropdown arrow) listing four tasks:  \n  - \"Draft hero copy\" (radio button)  \n  - \"Scaffold Next.js page\" (radio button)  \n  - \"Wire up email capture\" (radio button)  \n  - \"Generate OG Image\" (radio button)  \n- **Sources & Metadata**: \"Sources: Design tokens\" label, timestamp \"10:44 AM\", and \"52 tokens\" count.  \n\n\n### Input Area (Bottom of Visible Portion):  \n- A text field with placeholder: *\"Ask anything, or describe what to build...\"*  \n- Icons for formatting (pencil, globe, code, file) and a \"Writing style\" button.  \n- A send button (paper airplane icon) and a note: *\"Pulse can cite your knowledge base, generate files, and trigger multi-agent workflows. Press 'Enter' to send.\"*  \n\n\nThe layout is structured with a left sidebar for navigation, a central chat area for project details and tasks, and a top bar for global actions. The color scheme is dark (black background, white text) with gray accents for interactive elements.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782167499,
+  "id": "20260623063132fd892fc50d994b95",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623063132fd892fc50d994b95",
+  "usage": {
+    "completion_tokens": 513,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1008,
+    "prompt_tokens_details": {
+      "cached_tokens": 12
+    },
+    "total_tokens": 1521
+  }
+}

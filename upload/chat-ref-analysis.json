@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "This is a dark-themed chat interface (likely from a development-focused tool like Cursor or similar) with the following detailed layout and visual elements:\n\n1. **Message Display**: Messages are displayed as plain text blocks without visible borders or boxes. They appear as full-width text blocks on a dark background, with no distinct message bubbles or containers.\n\n2. **AI Avatar/Name**: No AI avatar or name is visible in this screenshot. The interface appears to be showing system/status messages rather than conversational AI responses.\n\n3. **File-writing Activity**: File operations are shown with:\n   - A lightning bolt icon (⚡) preceding the action\n   - Text format: \"Wrote X files\" with a right arrow (>) or down arrow (⌄) indicator\n   - When expanded, shows a bulleted list with \"• Create File [filename]\" format\n   - The list items are indented and have a bullet point (•) prefix\n   - A \"Done\" status appears at the bottom of the expanded list with a checkmark icon (✓)\n\n4. **Token Counts**: No token counts are visible in this screenshot.\n\n5. **Todo/Task Lists**: Yes, there's a todos section at the bottom showing:\n   - A document/list icon (📄)\n   - Text \"Todos\" \n   - A gray badge with \"18\" indicating the number of todos\n   - This appears in a slightly lighter gray box/container\n\n6. **Visual Style**:\n   - User message bubble: Not applicable (no user messages visible)\n   - AI message: The text appears as white/light gray on dark background, with no distinct bubble styling\n   - System messages have a more muted gray color compared to the main text\n\n7. **Lightning Symbol Usage**: The lightning bolt icon (⚡) is used exclusively to indicate file writing operations. It appears:\n   - Before \"Wrote 1 files\" \n   - Before \"Wrote 5 files\"\n   - The icon is positioned directly before the text with no spacing\n   - It serves as a visual indicator for file system operations\n\nThe overall layout is clean with good contrast, using white text on dark background with gray accents for secondary information. The interface shows a progression of development tasks with file creation activities and a todos counter at the bottom.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782167278,
+  "id": "2026062306274917bc13b4b49c4744",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "2026062306274917bc13b4b49c4744",
+  "usage": {
+    "completion_tokens": 480,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1330,
+    "prompt_tokens_details": {
+      "cached_tokens": 6
+    },
+    "total_tokens": 1810
+  }
+}

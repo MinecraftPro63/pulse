@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) It is in a colored bubble/box (not plain text).  \n2) The bubble background is a dark gray (specifically, a deep charcoal gray, appearing as a muted, non-white dark shade).  \n3) It is right aligned (positioned on the right side of the chat interface).  \n4) The text color is white (bright, high-contrast white against the dark gray background).  \n5) Below it, there is a timestamp (\"10:42 AM\") in a lighter gray (pale gray) and a token count (\"38 tokens\") in the same lighter gray, both aligned to the right of the bubble.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782167572,
+  "id": "20260623063247d3732a8bb0694605",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623063247d3732a8bb0694605",
+  "usage": {
+    "completion_tokens": 135,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1070,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 1205
+  }
+}

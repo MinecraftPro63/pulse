@@ -474,12 +474,25 @@ export const CHAT_THREADS: ChatThread[] = [
   },
 ]
 
+export interface FileActivity {
+  files: { name: string; action: 'create' | 'edit' | 'delete' }[]
+}
+
+export interface TodoItem {
+  id: string
+  text: string
+  done: boolean
+}
+
 export interface ChatMessage {
   id: string
   role: 'user' | 'assistant'
   content: string
   timestamp: string
+  tokens?: number
   citations?: { label: string; ref: string }[]
+  fileActivity?: FileActivity
+  todos?: TodoItem[]
 }
 
 export const CHAT_MESSAGES: ChatMessage[] = [
@@ -489,6 +502,7 @@ export const CHAT_MESSAGES: ChatMessage[] = [
     content:
       'I need to ship a landing page for our new agent SDK by Friday. Can you draft the hero copy, suggest three feature bullets, and scaffold the Next.js page?',
     timestamp: '10:42 AM',
+    tokens: 38,
   },
   {
     id: 'm2',
@@ -496,6 +510,7 @@ export const CHAT_MESSAGES: ChatMessage[] = [
     content:
       "On it. Here's a draft for the hero — let me know which direction resonates, then I'll spin up the Next.js scaffold with three feature cards below.\n\n**Headline options:**\n1. \"Agents that ship, not just demo.\"\n2. \"One SDK. Every model. Production-ready.\"\n3. \"The fastest path from prompt to production.\"\n\nI'd lean toward option 2 — it sets up the feature bullets cleanly.",
     timestamp: '10:42 AM',
+    tokens: 96,
     citations: [
       { label: 'Brand voice guide', ref: 'notion://brand-voice' },
       { label: 'Q3 positioning doc', ref: 'gdocs://q3-positioning' },
@@ -504,16 +519,31 @@ export const CHAT_MESSAGES: ChatMessage[] = [
   {
     id: 'm3',
     role: 'user',
-    content: 'Option 2. Now generate the page — keep it dark, minimal, with a purple accent.',
+    content: 'Option 2. Now generate the page — keep it dark, minimal, with a white accent.',
     timestamp: '10:44 AM',
+    tokens: 18,
   },
   {
     id: 'm4',
     role: 'assistant',
     content:
-      "Scaffolded. Three files created:\n\n• `app/page.tsx` — hero + feature grid + CTA\n• `components/hero.tsx` — animated headline, gradient orb\n• `components/feature-card.tsx` — reusable bento tile\n\nPreview deployed to `pulse-preview-9f2.vercel.app`. Want me to wire up email capture next?",
+      "Scaffolded the page and deployed a preview. Three files created — hero, feature card, and the page route itself. Preview is live at pulse-preview-9f2.vercel.app. Want me to wire up email capture next?",
     timestamp: '10:44 AM',
+    tokens: 52,
     citations: [{ label: 'Design tokens', ref: 'figma://design-tokens' }],
+    fileActivity: {
+      files: [
+        { name: 'app/page.tsx', action: 'create' },
+        { name: 'components/hero.tsx', action: 'create' },
+        { name: 'components/feature-card.tsx', action: 'create' },
+      ],
+    },
+    todos: [
+      { id: 'td1', text: 'Draft hero copy', done: true },
+      { id: 'td2', text: 'Scaffold Next.js page', done: true },
+      { id: 'td3', text: 'Wire up email capture', done: false },
+      { id: 'td4', text: 'Generate OG image', done: false },
+    ],
   },
 ]
 

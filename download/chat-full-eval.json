@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1. (a) AI message, (b) \"Q3 product launch plan 📝 Drafting the launch sequence for the new agent SDK...\", (c) plain text, (d) no token count visible below it.  \n2. (a) AI message, (b) \"✓ Done 3 create\", (c) plain text, (d) no token count visible below it.  \n3. (a) AI message, (b) \"📋 Todos 2/4 ▼\", (c) plain text, (d) no token count visible below it.  \n4. (a) AI message, (b) \"○ Draft hero-copy\", (c) plain text, (d) no token count visible below it.  \n5. (a) AI message, (b) \"○ Scaffold Next.js page\", (c) plain text, (d) no token count visible below it.  \n6. (a) AI message, (b) \"○ Wire up email capture\", (c) plain text, (d) no token count visible below it.  \n7. (a) AI message, (b) \"○ Generate OG Image\", (c) plain text, (d) no token count visible below it.  \n8. (a) AI message, (b) \"Sources: Design tokens\", (c) plain text, (d) no token count visible below it.  \n9. (a) AI message, (b) \"10:44 AM 52 tokens\", (c) plain text, (d) token count (52 tokens) visible below it.  \n10. (a) USER message, (b) \"Ask anything, or describe what to build...\", (c) bubble/box (input field), (d) no token count visible below it.  \n11. (a) AI message, (b) \"Pulse can cite your knowledge base, generate files, and trigger multi-agent workflows. Press Enter to send.\", (c) plain text, (d) no token count visible below it.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782167460,
+  "id": "2026062306305414a7e04a844d472d",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "2026062306305414a7e04a844d472d",
+  "usage": {
+    "completion_tokens": 431,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1059,
+    "prompt_tokens_details": {
+      "cached_tokens": 7
+    },
+    "total_tokens": 1490
+  }
+}
