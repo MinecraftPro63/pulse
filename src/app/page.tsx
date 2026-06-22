@@ -14,18 +14,16 @@ import { FAQ } from '@/components/marketing/faq'
 import { Footer } from '@/components/marketing/footer'
 import { Sidebar, Topbar } from '@/components/dashboard/sidebar'
 import { ChatView } from '@/components/dashboard/chat-view'
-import { FilesView } from '@/components/dashboard/files-view'
 import { SearchView } from '@/components/dashboard/search-view'
 import { GenerateView } from '@/components/dashboard/generate-view'
 import { ProjectsView } from '@/components/dashboard/projects-view'
 import { SettingsView } from '@/components/dashboard/settings-view'
 
 type View = 'landing' | 'dashboard'
-type DashboardPage = 'chat' | 'files' | 'search' | 'generate' | 'projects' | 'settings'
+type DashboardPage = 'chat' | 'search' | 'generate' | 'projects' | 'settings'
 
 const PAGE_TITLES: Record<DashboardPage, string> = {
   chat: 'AI Chat',
-  files: 'Files & Knowledge',
   search: 'Knowledge Search',
   generate: 'Generate',
   projects: 'Projects',
@@ -133,7 +131,6 @@ export default function Home() {
                     className="h-full"
                   >
                     {activePage === 'chat' && <ChatView activeThread={activeThread} />}
-                    {activePage === 'files' && <FilesView />}
                     {activePage === 'search' && <SearchView />}
                     {activePage === 'generate' && <GenerateView />}
                     {activePage === 'projects' && <ProjectsView />}

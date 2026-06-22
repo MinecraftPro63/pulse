@@ -405,7 +405,6 @@ export interface DashboardNav {
 }
 
 export const DASHBOARD_NAV: DashboardNav[] = [
-  { id: 'files', label: 'Files', icon: FileUp },
   { id: 'search', label: 'Search', icon: FileSearch },
   { id: 'generate', label: 'Generate', icon: Sparkles },
   { id: 'projects', label: 'Projects', icon: KanbanSquare },
