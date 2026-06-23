@@ -2,7 +2,7 @@
 
 import * as React from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Paperclip, Send, Sparkles, Globe, FileUp, Code2, ChevronDown, Zap, FileText, FilePlus, FileEdit, FileX, Check, ListTodo, CheckCircle2, Circle, Brain, ExternalLink } from 'lucide-react'
+import { Paperclip, Send, Sparkles, Globe, FileUp, Code2, ChevronDown, Zap, FileText, FilePlus, FileEdit, FileX, Check, ListTodo, CheckCircle2, Circle, Brain, ExternalLink, Square } from 'lucide-react'
 import { CHAT_MESSAGES, type ChatMessage, type TodoItem, type ActivityFile, type Attachment, type FileActivity } from '@/lib/constants'
 import { CodePreviewPanel } from '@/components/dashboard/code-preview-panel'
 import { cn } from '@/lib/utils'
@@ -17,6 +17,8 @@ export function ChatView({ activeThread, selectedModelId, onChatCreated }: ChatV
   const [input, setInput] = React.useState('')
   const [typing, setTyping] = React.useState(false)
   const [waitingForAI, setWaitingForAI] = React.useState(false)
+  const [progressSteps, setProgressSteps] = React.useState<{ text: string; done: boolean }[]>([])
+  const abortControllerRef = React.useRef<AbortController | null>(null)
   const [localMessages, setLocalMessages] = React.useState<ChatMessage[]>([])
   const [loadingMessages, setLoadingMessages] = React.useState(true)
   const [selectedFile, setSelectedFile] = React.useState<ActivityFile | null>(null)
@@ -118,6 +120,43 @@ export function ChatView({ activeThread, selectedModelId, onChatCreated }: ChatV
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [localMessages, typing])
 
+  // Stop the AI generation mid-response
+  const stopGeneration = () => {
+    if (abortControllerRef.current) {
+      abortControllerRef.current.abort()
+      abortControllerRef.current = null
+    }
+    setWaitingForAI(false)
+    setTyping(false)
+    setProgressSteps([])
+  }
+
+  // Fake progress steps that show while the AI is "thinking"
+  const PROGRESS_STEPS = [
+    'Analyzing your request',
+    'Checking knowledge base',
+    'Planning the approach',
+    'Generating response',
+    'Finalizing output',
+  ]
+
+  const startProgressSimulation = () => {
+    setProgressSteps([])
+    let stepIndex = 0
+    const interval = setInterval(() => {
+      if (stepIndex >= PROGRESS_STEPS.length) {
+        clearInterval(interval)
+        return
+      }
+      setProgressSteps((prev) => [
+        ...prev.map((s) => ({ ...s, done: true })),
+        { text: PROGRESS_STEPS[stepIndex], done: false },
+      ])
+      stepIndex++
+    }, 800) // 800ms per step
+    return interval
+  }
+
   const send = async () => {
     if (!input.trim() && attachments.length === 0) return
     if (waitingForAI) return // Prevent double-sending while AI is responding
@@ -196,12 +235,17 @@ export function ChatView({ activeThread, selectedModelId, onChatCreated }: ChatV
       await persistUserMessage(finalChatId)
     }
 
+    // Start fake progress simulation while AI is thinking
+    const progressInterval = startProgressSimulation()
+    abortControllerRef.current = new AbortController()
+
     // Call the real AI API
     try {
       const aiResponse = await fetch(`/api/chats/${finalChatId}/ai`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ model: selectedModelId || 'pulse-ai' }),
+        signal: abortControllerRef.current.signal,
       })
 
       if (!aiResponse.ok) {
@@ -210,12 +254,17 @@ export function ChatView({ activeThread, selectedModelId, onChatCreated }: ChatV
       }
 
       const aiData = await aiResponse.json()
+      // Clear progress steps — mark all as done
+      clearInterval(progressInterval)
+      setProgressSteps([])
+
       const aiMsg: ChatMessage = {
         id: `a-${Date.now()}`,
         role: 'assistant',
         content: aiData.content,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         tokens: aiData.tokens,
+        thoughtProcess: progressSteps.map((s) => s.text).join('\n'),
       }
       setLocalMessages((m) => [...m, aiMsg])
       setTyping(false)
@@ -230,12 +279,19 @@ export function ChatView({ activeThread, selectedModelId, onChatCreated }: ChatV
             role: 'assistant',
             content: aiMsg.content,
             tokens: aiMsg.tokens,
+            thoughtProcess: aiMsg.thoughtProcess,
           }),
         }).catch((e) => console.error('[save ai msg] failed:', e))
       }
     } catch (error) {
+      clearInterval(progressInterval)
+      setProgressSteps([])
       setTyping(false)
       setWaitingForAI(false)
+      // If aborted by user, don't show an error
+      if (error instanceof Error && error.name === 'AbortError') {
+        return
+      }
       const errMsg = error instanceof Error ? error.message : 'AI call failed'
       // Check if it's a "no API key" error vs an API error (quota, rate limit, etc.)
       const isNoKey = errMsg.toLowerCase().includes('no gemini api key') ||
@@ -308,7 +364,7 @@ export function ChatView({ activeThread, selectedModelId, onChatCreated }: ChatV
                 onImageClick={setLightboxUrl}
               />
             ))}
-            {typing && <TypingIndicator />}
+            {typing && <TypingIndicator progressSteps={progressSteps} />}
             <div ref={messagesEndRef} className="h-4" />
           </div>
         )}
@@ -420,18 +476,26 @@ export function ChatView({ activeThread, selectedModelId, onChatCreated }: ChatV
                   Writing style
                 </button>
               </div>
-              <button
-                onClick={send}
-                disabled={(!input.trim() && attachments.length === 0) || waitingForAI}
-                className="grid h-8 w-8 place-items-center rounded-lg bg-foreground text-background shadow-lg transition-all hover:opacity-90 disabled:opacity-40 disabled:shadow-none"
-                aria-label="Send"
-              >
-                {waitingForAI ? (
-                  <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-background/30 border-t-background" />
-                ) : (
+              {/* Stop button — shown while AI is generating */}
+              {waitingForAI ? (
+                <button
+                  onClick={stopGeneration}
+                  className="grid h-8 w-8 place-items-center rounded-lg border border-foreground/30 text-foreground transition-colors hover:bg-accent"
+                  aria-label="Stop generation"
+                  title="Stop"
+                >
+                  <Square className="h-3 w-3 fill-current" />
+                </button>
+              ) : (
+                <button
+                  onClick={send}
+                  disabled={!input.trim() && attachments.length === 0}
+                  className="grid h-8 w-8 place-items-center rounded-lg bg-foreground text-background shadow-lg transition-all hover:opacity-90 disabled:opacity-40 disabled:shadow-none"
+                  aria-label="Send"
+                >
                   <Send className="h-3.5 w-3.5" />
-                )}
-              </button>
+                </button>
+              )}
             </div>
           </div>
           <p className="mt-2 text-center text-[10px] text-muted-foreground">
@@ -1034,13 +1098,41 @@ function TodosRow({ todos }: { todos: TodoItem[] }) {
   )
 }
 
-function TypingIndicator() {
+function TypingIndicator({ progressSteps }: { progressSteps: { text: string; done: boolean }[] }) {
   return (
     <motion.div
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       className="mb-8"
     >
+      {/* Progress steps — fake agent activity */}
+      {progressSteps.length > 0 && (
+        <div className="mb-3 space-y-0.5">
+          {progressSteps.map((step, i) => (
+            <motion.div
+              key={i}
+              initial={{ opacity: 0, x: -10 }}
+              animate={{ opacity: 1, x: 0 }}
+              className="flex items-center gap-2 text-[12px]"
+            >
+              {step.done ? (
+                <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-foreground" />
+              ) : (
+                <motion.span
+                  className="h-3.5 w-3.5 shrink-0 rounded-full border-2 border-foreground/30 border-t-foreground"
+                  animate={{ rotate: 360 }}
+                  transition={{ duration: 0.8, repeat: Infinity, ease: 'linear' }}
+                />
+              )}
+              <span className={cn(step.done ? 'text-muted-foreground' : 'text-foreground')}>
+                {step.text}
+              </span>
+              {step.done && <Check className="h-3 w-3 text-foreground/50" />}
+            </motion.div>
+          ))}
+        </div>
+      )}
+      {/* Typing dots */}
       <div className="flex items-center gap-2">
         <div className="flex items-center gap-1.5">
           {[0, 1, 2].map((i) => (

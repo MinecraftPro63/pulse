@@ -533,12 +533,10 @@ const TOPBAR_MODELS: TopbarModel[] = [
   { id: 'claude-sonnet-4-6', name: 'Claude Sonnet 4.6', vendor: 'Claude', description: 'Balanced speed and intelligence.' },
   { id: 'chatgpt-5-5', name: 'ChatGPT 5.5', vendor: 'ChatGPT', description: 'Latest OpenAI frontier model.' },
   { id: 'chatgpt-5', name: 'ChatGPT 5', vendor: 'ChatGPT', description: 'Previous generation. Reliable.' },
-  { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash', vendor: 'Other', description: 'Newest. Fast + smart. Best for most tasks.' },
-  { id: 'gemini-2.5-pro', name: 'Gemini 2.5 Pro', vendor: 'Other', description: 'Newest. Most capable. Best for complex tasks.' },
-  { id: 'gemini-2.0-flash', name: 'Gemini 2.0 Flash', vendor: 'Other', description: 'Fast, efficient. Great for most tasks.' },
-  { id: 'gemini-1.5-pro', name: 'Gemini 1.5 Pro', vendor: 'Other', description: 'Previous gen. Long context. Being deprecated.' },
-  { id: 'gemini-1.5-flash', name: 'Gemini 1.5 Flash', vendor: 'Other', description: 'Lighter, faster. Being deprecated.' },
-  { id: 'gemini-1.5-flash-8b', name: 'Gemini 1.5 Flash 8B', vendor: 'Other', description: 'Smallest. Fastest. Being deprecated.' },
+  { id: 'gemini-2.5-flash', name: 'Gemini 2.5 Flash', vendor: 'Other', description: 'Free tier. Fast + smart. Best for most tasks.' },
+  { id: 'gemini-2.5-pro', name: 'Gemini 2.5 Pro', vendor: 'Other', description: 'Free tier. Most capable. Best for complex reasoning.' },
+  { id: 'gemini-2.0-flash', name: 'Gemini 2.0 Flash', vendor: 'Other', description: 'Free tier. Fast, efficient. 1M token context.' },
+  { id: 'gemini-2.0-flash-lite', name: 'Gemini 2.0 Flash Lite', vendor: 'Other', description: 'Free tier. Lightest, fastest, cheapest.' },
 ]
 
 export function Topbar({
