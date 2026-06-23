@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "To determine the answers, we analyze the provided image:  \n\n1. **Signup form fields**: The page includes a “Name” field (with placeholder “Jane Doe”), an “Email” field (with placeholder “you@company.com”), a “Password” field (with placeholder “………”), and a “Create account” button.  \n2. **Heading**: The heading at the top is “Create your account”.  \n3. **Toggle at the bottom**: There is a toggle stating “Already have an account? Log in” at the bottom of the page.  \n\n\nThus, the answers to all three questions are **yes**.  \nThe final result is Yes, Yes, Yes.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782179134,
+  "id": "202606230945301ffc2a6efd984e41",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202606230945301ffc2a6efd984e41",
+  "usage": {
+    "completion_tokens": 144,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1029,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 1173
+  }
+}

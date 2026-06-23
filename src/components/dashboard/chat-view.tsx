@@ -19,38 +19,57 @@ export function ChatView({ activeThread }: ChatViewProps) {
   const [attachments, setAttachments] = React.useState<Attachment[]>([])
   const [uploading, setUploading] = React.useState(false)
   const [lightboxUrl, setLightboxUrl] = React.useState<string | null>(null)
+  const [dragOver, setDragOver] = React.useState(false)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const messagesEndRef = React.useRef<HTMLDivElement>(null)
+  const dragCounter = React.useRef(0)
 
-  const handleFileUpload = async (file: File) => {
-    setUploading(true)
-    try {
-      const formData = new FormData()
-      formData.append('file', file)
-      formData.append('section', 'chats')
-      const response = await fetch('/api/upload', { method: 'POST', body: formData })
-      if (!response.ok) {
-        const err = await response.json().catch(() => ({ error: 'Upload failed' }))
-        throw new Error(err.error || 'Upload failed')
-      }
-      const result = await response.json()
-      setAttachments((prev) => [
-        ...prev,
-        {
-          name: result.name,
-          r2Key: result.key,
-          section: result.section,
-          folder: result.folder,
-          mimeType: result.mimeType,
-          publicUrl: result.publicUrl,
-          size: result.size,
-        },
-      ])
-    } catch (error) {
-      console.error('[upload] failed:', error)
-      alert(error instanceof Error ? error.message : 'Upload failed')
-    } finally {
-      setUploading(false)
+  /**
+   * Select a file — stores it locally (with a preview URL) but does NOT upload yet.
+   * Upload happens only when the message is sent. Pressing × removes it with no
+   * orphaned files left in R2.
+   */
+  const handleFileSelect = (file: File) => {
+    const isImage = file.type.startsWith('image/') || /\.(jpg|jpeg|png|gif|webp|svg|bmp|tiff)$/i.test(file.name)
+    const localUrl = isImage ? URL.createObjectURL(file) : undefined
+    setAttachments((prev) => [
+      ...prev,
+      {
+        name: file.name,
+        section: 'chats',
+        folder: isImage ? 'images' : 'files',
+        mimeType: file.type || 'application/octet-stream',
+        size: file.size,
+        localUrl,
+        file,
+      },
+    ])
+  }
+
+  /**
+   * Upload a single attachment to R2. Called from send() before the message is created.
+   */
+  const uploadAttachment = async (att: Attachment): Promise<Attachment> => {
+    if (!att.file) return att // already uploaded (shouldn't happen for new attachments)
+    const formData = new FormData()
+    formData.append('file', att.file)
+    formData.append('section', 'chats')
+    const response = await fetch('/api/upload', { method: 'POST', body: formData })
+    if (!response.ok) {
+      const err = await response.json().catch(() => ({ error: 'Upload failed' }))
+      throw new Error(err.error || `Upload failed for ${att.name}`)
+    }
+    const result = await response.json()
+    // Revoke the local URL — we have the real one now
+    if (att.localUrl) URL.revokeObjectURL(att.localUrl)
+    return {
+      name: result.name,
+      r2Key: result.key,
+      section: result.section,
+      folder: result.folder,
+      mimeType: result.mimeType,
+      publicUrl: result.publicUrl,
+      size: result.size,
     }
   }
 
@@ -64,19 +83,40 @@ export function ChatView({ activeThread }: ChatViewProps) {
     setTyping(false)
   }, [activeThread])
 
-  const send = () => {
+  const send = async () => {
     if (!input.trim() && attachments.length === 0) return
+    const text = input
+    const pending = attachments
+    setInput('')
+    setAttachments([])
+
+    // Upload any pending attachments to R2 (only happens now — not when selected)
+    let uploadedAttachments: Attachment[] | undefined
+    if (pending.length > 0) {
+      setUploading(true)
+      try {
+        uploadedAttachments = await Promise.all(pending.map(uploadAttachment))
+      } catch (error) {
+        setUploading(false)
+        console.error('[upload] failed:', error)
+        alert(error instanceof Error ? error.message : 'Upload failed')
+        // Restore the attachments so the user can try again
+        setAttachments(pending)
+        setInput(text)
+        return
+      }
+      setUploading(false)
+    }
+
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
       role: 'user',
-      content: input,
+      content: text,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      tokens: Math.max(8, Math.round((input.trim() || '').split(/\s+/).length * 1.4)),
-      attachments: attachments.length > 0 ? attachments : undefined,
+      tokens: Math.max(8, Math.round((text.trim() || '').split(/\s+/).length * 1.4)),
+      attachments: uploadedAttachments,
     }
     setLocalMessages((m) => [...m, userMsg])
-    setInput('')
-    setAttachments([])
     setTyping(true)
 
     setTimeout(() => {
@@ -156,7 +196,36 @@ export function ChatView({ activeThread }: ChatViewProps) {
   }
 
   return (
-    <div className="relative flex h-full flex-col overflow-hidden">
+    <div
+      className="relative flex h-full flex-col overflow-hidden"
+      onDragEnter={(e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        dragCounter.current += 1
+        if (e.dataTransfer.types.includes('Files')) setDragOver(true)
+      }}
+      onDragLeave={(e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        dragCounter.current -= 1
+        if (dragCounter.current <= 0) {
+          dragCounter.current = 0
+          setDragOver(false)
+        }
+      }}
+      onDragOver={(e) => {
+        e.preventDefault()
+        e.stopPropagation()
+      }}
+      onDrop={(e) => {
+        e.preventDefault()
+        e.stopPropagation()
+        dragCounter.current = 0
+        setDragOver(false)
+        const files = Array.from(e.dataTransfer.files ?? [])
+        files.forEach(handleFileSelect)
+      }}
+    >
       {/* Chat content area — full width (header removed, model selector is now in Topbar) */}
       <div className="flex-1 overflow-y-auto">
         {localMessages.length === 0 ? (
@@ -188,7 +257,7 @@ export function ChatView({ activeThread }: ChatViewProps) {
             className="hidden"
             onChange={(e) => {
               const files = Array.from(e.target.files ?? [])
-              files.forEach(handleFileUpload)
+              files.forEach(handleFileSelect)
               // Reset so the same file can be re-selected later
               if (fileInputRef.current) fileInputRef.current.value = ''
             }}
@@ -199,14 +268,15 @@ export function ChatView({ activeThread }: ChatViewProps) {
               <div className="flex flex-wrap gap-2 border-b border-border/40 px-1 pb-2 mb-2">
                 {attachments.map((att, i) => {
                   const isImage = att.folder === 'images' || att.mimeType.startsWith('image/')
-                  if (isImage && att.publicUrl) {
+                  const imgUrl = att.publicUrl ?? att.localUrl
+                  if (isImage && imgUrl) {
                     return (
                       <div
                         key={i}
                         className="group relative overflow-hidden rounded-lg border border-border/40 bg-background/60"
                       >
                         <img
-                          src={att.publicUrl}
+                          src={imgUrl}
                           alt={att.name}
                           className="h-16 w-16 object-cover"
                           loading="lazy"
@@ -241,12 +311,6 @@ export function ChatView({ activeThread }: ChatViewProps) {
                     </span>
                   )
                 })}
-              </div>
-            )}
-            {uploading && (
-              <div className="flex items-center gap-2 border-b border-border/40 px-2 pb-2 mb-2 text-[11px] text-muted-foreground">
-                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-foreground" />
-                Uploading to R2…
               </div>
             )}
             <textarea
@@ -310,6 +374,42 @@ export function ChatView({ activeThread }: ChatViewProps) {
 
       {/* Image lightbox — click any image attachment to view fullscreen */}
       <ImageLightbox src={lightboxUrl} onClose={() => setLightboxUrl(null)} />
+
+      {/* Drag-and-drop overlay */}
+      <AnimatePresence>
+        {dragOver && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.15 }}
+            className="pointer-events-none absolute inset-0 z-50 flex items-center justify-center bg-background/80 backdrop-blur-sm"
+          >
+            <div className="flex flex-col items-center gap-3 rounded-2xl border-2 border-dashed border-foreground/40 bg-card/60 px-12 py-10">
+              <FileUp className="h-10 w-10 text-foreground" />
+              <div className="text-base font-semibold text-foreground">Drop files to upload</div>
+              <div className="text-xs text-muted-foreground">Images, code, PDFs, zips — max 10 MB each</div>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* Uploading overlay */}
+      <AnimatePresence>
+        {uploading && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="absolute inset-0 z-50 flex items-center justify-center bg-background/60 backdrop-blur-sm"
+          >
+            <div className="flex items-center gap-3 rounded-xl bg-card px-5 py-3 shadow-lg">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-foreground" />
+              <span className="text-sm font-medium">Uploading to R2…</span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   )
 }

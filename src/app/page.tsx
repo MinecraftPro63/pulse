@@ -18,8 +18,9 @@ import { SearchView } from '@/components/dashboard/search-view'
 import { GenerateView } from '@/components/dashboard/generate-view'
 import { ProjectsView } from '@/components/dashboard/projects-view'
 import { SettingsView } from '@/components/dashboard/settings-view'
+import { LoginPage } from '@/components/auth/login-page'
 
-type View = 'landing' | 'dashboard'
+type View = 'landing' | 'login' | 'dashboard'
 type DashboardPage = 'chat' | 'search' | 'generate' | 'projects' | 'settings'
 
 const PAGE_TITLES: Record<DashboardPage, string> = {
@@ -43,10 +44,18 @@ export default function Home() {
     const hash = window.location.hash
     if (hash === '#app') {
       setView('dashboard')
+    } else if (hash === '#login') {
+      setView('login')
     }
   }, [])
 
   const launchApp = React.useCallback(() => {
+    setView('login')
+    window.history.replaceState(null, '', '#login')
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+  }, [])
+
+  const enterDashboard = React.useCallback(() => {
     setView('dashboard')
     window.history.replaceState(null, '', '#app')
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
@@ -96,6 +105,16 @@ export default function Home() {
               <FAQ />
             </main>
             <Footer onLaunchApp={launchApp} />
+          </motion.div>
+        ) : view === 'login' ? (
+          <motion.div
+            key="login"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.3 }}
+          >
+            <LoginPage onLogin={enterDashboard} onBack={exitToLanding} />
           </motion.div>
         ) : (
           <motion.div

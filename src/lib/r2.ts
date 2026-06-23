@@ -6,19 +6,12 @@ import { S3Client, PutObjectCommand, ListObjectsV2Command, DeleteObjectCommand, 
  * Bucket structure:
  *   pulse/
  *     chats/
- *       files/    — files attached to chat messages (code, PDFs, docs)
- *       images/   — images attached to chat messages
- *     generated/
- *       websites/ — website generation output (HTML, screenshots)
- *       images/   — AI-generated images
- *       code/     — AI-generated code files
- *     projects/
- *       files/    — project-level files
- *       images/   — project thumbnails, assets
+ *       files/    — files attached to chat messages (code, PDFs, docs, zips)
+ *       images/   — images attached to chat messages (jpg, png, gif, webp, svg)
  *     avatars/    — user profile pictures
- *     knowledge/  — uploaded knowledge base docs
+ *     settings/   — user settings exports
  *
- * Default upload path: chats/files/ or chats/images/
+ * Max file size: 10 MB
  */
 
 const R2_ACCOUNT_ID = process.env.R2_ACCOUNT_ID
@@ -53,8 +46,8 @@ const IMAGE_MIME_TYPES = new Set([
 
 const IMAGE_EXTENSIONS = /\.(jpg|jpeg|png|gif|webp|svg|bmp|tiff)$/i
 
-export type R2Section = 'chats' | 'generated' | 'projects' | 'avatars' | 'knowledge'
-export type R2Folder = 'files' | 'images' | 'websites' | 'code'
+export type R2Section = 'chats' | 'avatars' | 'settings'
+export type R2Folder = 'files' | 'images'
 
 export interface R2UploadResult {
   key: string
@@ -66,6 +59,9 @@ export interface R2UploadResult {
   mimeType: string
   publicUrl: string | null
 }
+
+/** Max file size: 10 MB */
+export const MAX_FILE_SIZE = 10 * 1024 * 1024
 
 /**
  * Determines whether a file is an image based on MIME type and extension.
@@ -87,20 +83,18 @@ export async function uploadToR2(params: {
   section?: R2Section
 }): Promise<R2UploadResult> {
   const section = params.section ?? 'chats'
-  const folder: R2Folder = isImageFile(params.filename, params.mimeType) ? 'images' : 'files'
-
-  // Map section → allowed folders. For chats/projects we use files|images.
-  // For generated we use websites|images|code. For avatars/knowledge, flat.
-  let key: string
   const safeName = params.filename.replace(/[^a-zA-Z0-9._-]/g, '_')
   const timestamp = Date.now()
 
+  let key: string
   if (section === 'avatars') {
     key = `avatars/${timestamp}-${safeName}`
-  } else if (section === 'knowledge') {
-    key = `knowledge/${timestamp}-${safeName}`
+  } else if (section === 'settings') {
+    key = `settings/${timestamp}-${safeName}`
   } else {
-    key = `${section}/${folder}/${timestamp}-${safeName}`
+    // chats → chats/files/ or chats/images/
+    const folder: R2Folder = isImageFile(params.filename, params.mimeType) ? 'images' : 'files'
+    key = `chats/${folder}/${timestamp}-${safeName}`
   }
 
   await s3Client.send(
@@ -116,7 +110,7 @@ export async function uploadToR2(params: {
     key,
     bucket: R2_BUCKET_NAME,
     section,
-    folder,
+    folder: isImageFile(params.filename, params.mimeType) ? 'images' : 'files',
     name: params.filename,
     size: params.buffer.byteLength,
     mimeType: params.mimeType ?? 'application/octet-stream',

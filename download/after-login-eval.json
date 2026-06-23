@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "This is showing the **login page** (not the dashboard).  \n\nWhat’s visible:  \n- A dark-themed login interface for “Pulse.ai” with the heading “Log in to Pulse.ai” and a welcome message (“Welcome back. Pick up where you left off.”).  \n- Login options: “Continue with Google” (with Google’s logo), “Continue with GitHub” (with GitHub’s logo), and a traditional email/password login form (with fields for “Email” and “Password,” a “Forgot password?” link, and a “Log in” button).  \n- A “Sign up” link for users without an account, plus footer text about Terms of Service and Privacy Policy.  \n\nThere is no sidebar, chat area, or dashboard - specific elements (these would appear *after* logging in).",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782179162,
+  "id": "202606230945564e4bad47b6cd4617",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202606230945564e4bad47b6cd4617",
+  "usage": {
+    "completion_tokens": 167,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1001,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 1168
+  }
+}

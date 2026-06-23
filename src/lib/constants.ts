@@ -495,12 +495,14 @@ export interface TodoItem {
 
 export interface Attachment {
   name: string
-  r2Key: string
+  r2Key?: string          // present after upload to R2
   section: string
   folder: string
   mimeType: string
-  publicUrl?: string | null
+  publicUrl?: string | null  // present after upload
   size?: number
+  localUrl?: string       // local object URL for preview before upload
+  file?: File             // the local File object (before upload)
 }
 
 export interface ChatMessage {

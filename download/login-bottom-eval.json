@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) Yes, there is a 'Don't have an account? Sign up' toggle link at the bottom (just above the very bottom text).  \n2) Yes, at the very bottom, there is the text: 'By continuing, you agree to our Terms of Service and Privacy Policy' (with 'Terms of Service' and 'Privacy Policy' as clickable links).",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782179099,
+  "id": "202606230944561652879584ef4828",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202606230944561652879584ef4828",
+  "usage": {
+    "completion_tokens": 79,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1134,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 1213
+  }
+}

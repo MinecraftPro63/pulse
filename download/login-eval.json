@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "The login page has a **dark, centered card layout** (black background with a centered white card containing all elements).  \n\n1) **Dark, centered card layout?** Yes. The page uses a black background, and all login elements are contained within a centered white card.  \n2) **Logo at the top?** Yes. A white circular logo with a stylized \"M\" (or similar icon) is centered at the top of the card.  \n3) **\"Log in to Pulse.ai\" heading?** Yes. The heading is prominently displayed below the logo, in white text.  \n4) **\"Continue with Google\" and \"Continue with GitHub\" buttons?** Yes. Both buttons are present: the Google button has the Google \"G\" logo and text, the GitHub button has the GitHub octocat logo and text, both in dark gray/black cards with white text.  \n5) **Email/password form below?** Yes. Below the social login buttons, there are two input fields: an \"Email\" field (with a mail icon and placeholder \"you@company.com\") and a \"Password\" field (with a lock icon, password dots, and an eye icon to toggle visibility).  \n6) **Toggle to switch between login and signup?** No. There is no visible toggle (e.g., \"Log in / Sign up\" switch) on the page.  \n7) **\"Terms of Service and Privacy Policy\" link at the bottom?** No. The bottom of the card has a \"Forgot password?\" link and a \"Log in\" button, but no terms/privacy link.  \n8) **\"Back to site\" button in the top-left?** Yes. A small \"Back to site\" text link is in the top-left corner of the page (outside the card).",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782179078,
+  "id": "20260623094430b586778421e041e0",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623094430b586778421e041e0",
+  "usage": {
+    "completion_tokens": 376,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1105,
+    "prompt_tokens_details": {
+      "cached_tokens": 6
+    },
+    "total_tokens": 1481
+  }
+}
