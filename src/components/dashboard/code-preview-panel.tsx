@@ -185,7 +185,7 @@ export function CodePreviewPanel({ file, onClose }: CodePreviewPanelProps) {
                     animate={{ opacity: 1 }}
                     exit={{ opacity: 0 }}
                     transition={{ duration: 0.15 }}
-                    className="h-full bg-background"
+                    className="h-full bg-white"
                   >
                     {file.preview ? (
                       <iframe
@@ -193,6 +193,7 @@ export function CodePreviewPanel({ file, onClose }: CodePreviewPanelProps) {
                         title="Preview"
                         className="h-full w-full border-0"
                         sandbox="allow-scripts"
+                        style={{ colorScheme: 'light' }}
                       />
                     ) : (
                       <div className="grid h-full place-items-center text-xs text-muted-foreground">

@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "The signup form has First name, Last name, Nickname (with \"what the AI calls you\" hint), Email, and Password fields. Yes",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782181733,
+  "id": "20260623102850af23c4beb3264895",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623102850af23c4beb3264895",
+  "usage": {
+    "completion_tokens": 34,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1015,
+    "prompt_tokens_details": {
+      "cached_tokens": 5
+    },
+    "total_tokens": 1049
+  }
+}

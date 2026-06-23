@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "This is the dashboard (chat browse view), not the signup form. No error message is present. dashboard (chat browse view)",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782181946,
+  "id": "202606231032232173b51521ad41f1",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202606231032232173b51521ad41f1",
+  "usage": {
+    "completion_tokens": 30,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1007,
+    "prompt_tokens_details": {
+      "cached_tokens": 5
+    },
+    "total_tokens": 1037
+  }
+}

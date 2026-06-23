@@ -7,9 +7,9 @@ import { cn } from '@/lib/utils'
 
 const SECTIONS = [
   { id: 'profile', label: 'Profile', icon: User },
+  { id: 'ai-models', label: 'AI Models', icon: Key },
   { id: 'notifications', label: 'Notifications', icon: Bell },
   { id: 'security', label: 'Security', icon: Shield },
-  { id: 'api', label: 'API keys', icon: Key },
   { id: 'billing', label: 'Billing', icon: CreditCard },
   { id: 'workspace', label: 'Workspace', icon: Globe },
 ]
@@ -55,6 +55,7 @@ export function SettingsView() {
           className="space-y-6"
         >
           {active === 'profile' && <ProfileSection />}
+          {active === 'ai-models' && <AIModelsSection />}
           {active === 'notifications' && <NotificationsSection />}
           {active === 'security' && <SecuritySection />}
           {active === 'api' && <ApiSection />}
@@ -115,41 +116,249 @@ function Toggle({ defaultOn = false, label }: { defaultOn?: boolean; label: stri
 }
 
 function ProfileSection() {
+  const [profile, setProfile] = React.useState<{
+    firstName: string
+    lastName: string
+    nickname: string
+    email: string
+  } | null>(null)
+
+  React.useEffect(() => {
+    fetch('/api/settings')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.settings) {
+          setProfile({
+            firstName: data.settings.firstName || '',
+            lastName: data.settings.lastName || '',
+            nickname: data.settings.nickname || '',
+            email: data.settings.email || '',
+          })
+        }
+      })
+  }, [])
+
+  if (!profile) {
+    return (
+      <Card title="Profile" desc="Loading…">
+        <div className="h-32 animate-pulse rounded-lg bg-accent/30" />
+      </Card>
+    )
+  }
+
+  const initials = (profile.firstName[0] || '') + (profile.lastName[0] || '')
+
+  return (
+    <Card title="Profile" desc="Update your personal information and avatar.">
+      <div className="mb-5 flex items-center gap-4">
+        <div
+          className="grid h-16 w-16 place-items-center rounded-full text-lg font-semibold text-background"
+          style={{ background: 'var(--foreground)' }}
+        >
+          {initials || 'U'}
+        </div>
+        <div>
+          <button className="rounded-lg border border-border/60 bg-background/60 px-3 py-1.5 text-xs font-medium hover:bg-accent">
+            Upload new
+          </button>
+          <p className="mt-1.5 text-[10px] text-muted-foreground">PNG, JPG up to 2MB</p>
+        </div>
+      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Field label="First name" value={profile.firstName} />
+        <Field label="Last name" value={profile.lastName} />
+        <Field label="Nickname" value={profile.nickname} />
+        <Field label="Email" value={profile.email} type="email" />
+      </div>
+      <p className="mt-2 text-[11px] text-muted-foreground">
+        Nickname is what the AI will call you in chats.
+      </p>
+      <div className="mt-4 flex justify-end gap-2">
+        <button className="rounded-lg border border-border/60 bg-background/60 px-4 py-2 text-xs font-medium hover:bg-accent">
+          Cancel
+        </button>
+        <button className="rounded-lg bg-foreground px-4 py-2 text-xs font-medium text-background shadow-lg">
+          Save changes
+        </button>
+      </div>
+    </Card>
+  )
+}
+
+function AIModelsSection() {
+  const [claudeKey, setClaudeKey] = React.useState('')
+  const [openaiKey, setOpenaiKey] = React.useState('')
+  const [geminiKey, setGeminiKey] = React.useState('')
+  const [systemPrompt, setSystemPrompt] = React.useState('')
+  const [loading, setLoading] = React.useState(true)
+  const [saving, setSaving] = React.useState(false)
+  const [saved, setSaved] = React.useState(false)
+  const [editing, setEditing] = React.useState<Record<string, boolean>>({})
+
+  React.useEffect(() => {
+    fetch('/api/settings')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.settings) {
+          setClaudeKey(data.settings.claudeApiKey || '')
+          setOpenaiKey(data.settings.openaiApiKey || '')
+          setGeminiKey(data.settings.geminiApiKey || '')
+          setSystemPrompt(data.settings.systemPrompt || '')
+        }
+      })
+      .finally(() => setLoading(false))
+  }, [])
+
+  const save = async () => {
+    setSaving(true)
+    setSaved(false)
+    try {
+      await fetch('/api/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          // Only send keys that are being edited (not masked values)
+          claudeApiKey: editing.claude ? claudeKey : null,
+          openaiApiKey: editing.openai ? openaiKey : null,
+          geminiApiKey: editing.gemini ? geminiKey : null,
+          systemPrompt,
+        }),
+      })
+      setSaved(true)
+      setEditing({})
+      // Re-fetch to get masked values
+      const res = await fetch('/api/settings')
+      const data = await res.json()
+      if (data?.settings) {
+        setClaudeKey(data.settings.claudeApiKey || '')
+        setOpenaiKey(data.settings.openaiApiKey || '')
+        setGeminiKey(data.settings.geminiApiKey || '')
+      }
+      setTimeout(() => setSaved(false), 2000)
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  if (loading) {
+    return (
+      <Card title="AI Models" desc="Loading…">
+        <div className="h-32 animate-pulse rounded-lg bg-accent/30" />
+      </Card>
+    )
+  }
+
   return (
     <>
-      <Card title="Profile" desc="Update your personal information and avatar.">
-        <div className="mb-5 flex items-center gap-4">
-          <div
-            className="grid h-16 w-16 place-items-center rounded-full text-lg font-semibold text-background"
-            style={{
-              background: 'linear-gradient(135deg, var(--pulse), var(--pulse-glow))',
-            }}
-          >
-            PA
-          </div>
-          <div>
-            <button className="rounded-lg border border-border/60 bg-background/60 px-3 py-1.5 text-xs font-medium hover:bg-accent">
-              Upload new
-            </button>
-            <p className="mt-1.5 text-[10px] text-muted-foreground">PNG, JPG up to 2MB</p>
-          </div>
-        </div>
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="First name" value="Pulse" />
-          <Field label="Last name" value="Admin" />
-          <Field label="Email" value="admin@pulse.ai" type="email" />
-          <Field label="Role" value="Workspace owner" />
-        </div>
-        <div className="mt-4 flex justify-end gap-2">
-          <button className="rounded-lg border border-border/60 bg-background/60 px-4 py-2 text-xs font-medium hover:bg-accent">
-            Cancel
-          </button>
-          <button className="rounded-lg bg-foreground px-4 py-2 text-xs font-medium text-background shadow-lg">
-            Save changes
-          </button>
+      <Card title="API Keys" desc="Bring your own keys for Claude, ChatGPT, and Gemini. Keys are stored securely and used to power your AI chats.">
+        <div className="space-y-4">
+          {/* Claude */}
+          <ApiKeyField
+            label="Claude API Key"
+            placeholder="sk-ant-..."
+            value={claudeKey}
+            onChange={setClaudeKey}
+            editing={editing.claude}
+            onEdit={() => setEditing((p) => ({ ...p, claude: true }))}
+            hint="Get from console.anthropic.com → API Keys"
+          />
+          {/* OpenAI */}
+          <ApiKeyField
+            label="OpenAI API Key"
+            placeholder="sk-..."
+            value={openaiKey}
+            onChange={setOpenaiKey}
+            editing={editing.openai}
+            onEdit={() => setEditing((p) => ({ ...p, openai: true }))}
+            hint="Get from platform.openai.com → API Keys"
+          />
+          {/* Gemini */}
+          <ApiKeyField
+            label="Gemini API Key"
+            placeholder="AIza..."
+            value={geminiKey}
+            onChange={setGeminiKey}
+            editing={editing.gemini}
+            onEdit={() => setEditing((p) => ({ ...p, gemini: true }))}
+            hint="Get from aistudio.google.com → API Key"
+          />
         </div>
       </Card>
+
+      <Card title="System Prompt" desc="This prompt is sent at the start of every chat. Use it to set the AI's personality, output style, or instructions for generating websites.">
+        <textarea
+          value={systemPrompt}
+          onChange={(e) => setSystemPrompt(e.target.value)}
+          placeholder="e.g. You are an expert web developer. When generating websites, use a dark theme with a black-and-white color palette, minimal design, Inter font, and Framer Motion for animations. Always include responsive layouts and clean typography."
+          className="min-h-[140px] w-full resize-y rounded-lg border border-border/60 bg-background/60 p-3 text-sm outline-none focus:border-foreground/30"
+        />
+        <p className="mt-2 text-[11px] text-muted-foreground">
+          Tip: Specify design tokens, color palettes, fonts, and layout preferences here to control how generated websites look.
+        </p>
+      </Card>
+
+      <div className="flex items-center gap-3">
+        <button
+          onClick={save}
+          disabled={saving}
+          className="flex items-center gap-2 rounded-lg bg-foreground px-4 py-2 text-xs font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-50"
+        >
+          {saving ? 'Saving…' : 'Save changes'}
+        </button>
+        {saved && (
+          <span className="flex items-center gap-1 text-xs text-foreground">
+            <Check className="h-3.5 w-3.5" />
+            Saved
+          </span>
+        )}
+      </div>
     </>
+  )
+}
+
+function ApiKeyField({
+  label,
+  placeholder,
+  value,
+  onChange,
+  editing,
+  onEdit,
+  hint,
+}: {
+  label: string
+  placeholder: string
+  value: string
+  onChange: (v: string) => void
+  editing: boolean
+  onEdit: () => void
+  hint: string
+}) {
+  const isSet = Boolean(value) && !value.startsWith('••••')
+  const isMasked = value.startsWith('••••')
+
+  return (
+    <div>
+      <div className="mb-1.5 flex items-center justify-between">
+        <label className="text-xs font-medium text-muted-foreground">{label}</label>
+        {isMasked && (
+          <button
+            onClick={onEdit}
+            className="text-[10px] text-muted-foreground underline hover:text-foreground"
+          >
+            Edit
+          </button>
+        )}
+      </div>
+      <input
+        type="password"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        placeholder={placeholder}
+        disabled={isMasked && !editing}
+        className="w-full rounded-lg border border-border/60 bg-background/60 px-3 py-2 text-sm outline-none focus:border-foreground/30 disabled:opacity-60"
+      />
+      <p className="mt-1 text-[10px] text-muted-foreground/70">{hint}</p>
+    </div>
   )
 }
 

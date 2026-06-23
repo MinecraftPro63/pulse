@@ -9,7 +9,9 @@ const SESSION_DURATION_MS = 1000 * 60 * 60 * 24 * 30 // 30 days
 export interface AuthUser {
   id: string
   email: string
-  name: string | null
+  firstName: string | null
+  lastName: string | null
+  nickname: string | null
   avatarUrl: string | null
 }
 
@@ -74,7 +76,9 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     return {
       id: session.user.id,
       email: session.user.email,
-      name: session.user.name,
+      firstName: session.user.firstName,
+      lastName: session.user.lastName,
+      nickname: session.user.nickname,
       avatarUrl: session.user.avatarUrl,
     }
   } catch {

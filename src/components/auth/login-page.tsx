@@ -15,7 +15,9 @@ export function LoginPage({ onLogin, onBack }: LoginPageProps) {
   const [mode, setMode] = React.useState<'login' | 'signup'>('login')
   const [email, setEmail] = React.useState('')
   const [password, setPassword] = React.useState('')
-  const [name, setName] = React.useState('')
+  const [firstName, setFirstName] = React.useState('')
+  const [lastName, setLastName] = React.useState('')
+  const [nickname, setNickname] = React.useState('')
   const [showPassword, setShowPassword] = React.useState(false)
   const [loading, setLoading] = React.useState(false)
 
@@ -30,7 +32,7 @@ export function LoginPage({ onLogin, onBack }: LoginPageProps) {
     const payload =
       mode === 'login'
         ? { email, password }
-        : { name, email, password }
+        : { firstName, lastName, nickname, email, password }
 
     try {
       const response = await fetch(endpoint, {
@@ -129,20 +131,47 @@ export function LoginPage({ onLogin, onBack }: LoginPageProps) {
             </div>
           )}
           {mode === 'signup' && (
-            <div>
-              <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Name</label>
-              <div className="relative">
-                <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <>
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-muted-foreground">First name</label>
+                  <div className="relative">
+                    <User className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+                    <input
+                      type="text"
+                      value={firstName}
+                      onChange={(e) => setFirstName(e.target.value)}
+                      placeholder="Jane"
+                      required
+                      className="w-full rounded-lg border border-border/60 bg-card/40 py-2.5 pl-10 pr-3 text-sm outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-foreground/30"
+                    />
+                  </div>
+                </div>
+                <div>
+                  <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Last name</label>
+                  <input
+                    type="text"
+                    value={lastName}
+                    onChange={(e) => setLastName(e.target.value)}
+                    placeholder="Doe"
+                    required
+                    className="w-full rounded-lg border border-border/60 bg-card/40 py-2.5 px-3 text-sm outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-foreground/30"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
+                  Nickname <span className="text-muted-foreground/60">(what the AI calls you)</span>
+                </label>
                 <input
                   type="text"
-                  value={name}
-                  onChange={(e) => setName(e.target.value)}
-                  placeholder="Jane Doe"
-                  required
-                  className="w-full rounded-lg border border-border/60 bg-card/40 py-2.5 pl-10 pr-3 text-sm outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-foreground/30"
+                  value={nickname}
+                  onChange={(e) => setNickname(e.target.value)}
+                  placeholder="e.g. Jay"
+                  className="w-full rounded-lg border border-border/60 bg-card/40 py-2.5 px-3 text-sm outline-none transition-colors placeholder:text-muted-foreground/60 focus:border-foreground/30"
                 />
               </div>
-            </div>
+            </>
           )}
           <div>
             <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Email</label>

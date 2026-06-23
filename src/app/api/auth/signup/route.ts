@@ -10,12 +10,15 @@ export const runtime = 'nodejs'
  */
 export async function POST(request: NextRequest) {
   try {
-    const { name, email, password } = await request.json()
+    const { firstName, lastName, nickname, email, password } = await request.json()
     if (!email || !password) {
       return NextResponse.json({ error: 'Email and password are required' }, { status: 400 })
     }
     if (password.length < 8) {
       return NextResponse.json({ error: 'Password must be at least 8 characters' }, { status: 400 })
+    }
+    if (!firstName || !lastName) {
+      return NextResponse.json({ error: 'First name and last name are required' }, { status: 400 })
     }
 
     const existing = await db.user.findUnique({ where: { email: email.toLowerCase() } })
@@ -27,14 +30,23 @@ export async function POST(request: NextRequest) {
     const user = await db.user.create({
       data: {
         email: email.toLowerCase(),
-        name: name || null,
+        firstName,
+        lastName,
+        nickname: nickname || null,
         passwordHash,
       },
     })
 
     await createSession(user.id)
     return NextResponse.json({
-      user: { id: user.id, email: user.email, name: user.name, avatarUrl: user.avatarUrl },
+      user: {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        nickname: user.nickname,
+        avatarUrl: user.avatarUrl,
+      },
     })
   } catch (error) {
     console.error('[/api/auth/signup] Error:', error)

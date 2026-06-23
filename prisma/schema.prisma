@@ -11,15 +11,22 @@ datasource db {
 }
 
 model User {
-  id           String    @id @default(cuid())
-  email        String    @unique
-  name         String?
-  passwordHash String
-  avatarUrl    String?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime  @updatedAt
-  sessions     Session[]
-  chats        Chat[]
+  id             String    @id @default(cuid())
+  email          String    @unique
+  firstName      String?
+  lastName       String?
+  nickname       String?
+  passwordHash   String
+  avatarUrl      String?
+  // AI provider API keys (stored encrypted in production — plain text for now)
+  claudeApiKey   String?
+  openaiApiKey   String?
+  geminiApiKey   String?
+  systemPrompt   String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  sessions       Session[]
+  chats          Chat[]
 }
 
 model Session {

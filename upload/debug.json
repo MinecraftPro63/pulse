@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Yes, there is an error message visible on the signup form. It says \"Signup failed\".",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782181792,
+  "id": "20260623102947534fc580ba2648b5",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623102947534fc580ba2648b5",
+  "usage": {
+    "completion_tokens": 22,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 997,
+    "prompt_tokens_details": {
+      "cached_tokens": 5
+    },
+    "total_tokens": 1019
+  }
+}

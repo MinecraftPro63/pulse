@@ -190,8 +190,49 @@ export function ChatView({ activeThread }: ChatViewProps) {
             "The user needs a CTA section and a subscribe API. I'll create two files: a CTA component with copy that matches the brand voice, and a Next.js API route that handles email subscriptions. I checked the existing API patterns in the codebase — they use the App Router convention with route handlers.",
           fileActivity: {
             files: [
-              { name: 'components/cta-section.tsx', action: 'create' },
-              { name: 'app/api/subscribe/route.ts', action: 'create' },
+              {
+                name: 'components/cta-section.tsx',
+                action: 'create',
+                language: 'tsx',
+                code: `export function CTASection() {
+  return (
+    <section className="py-24 text-center">
+      <h2 className="text-4xl font-bold">
+        Ready to ship?
+      </h2>
+      <p className="mt-4 text-muted-foreground">
+        Start free. No credit card required.
+      </p>
+      <form className="mt-8 flex gap-2 justify-center">
+        <input
+          type="email"
+          placeholder="you@company.com"
+          className="rounded-lg border px-4 py-3"
+        />
+        <button className="rounded-lg bg-foreground px-6 py-3 font-medium text-background">
+          Get started
+        </button>
+      </form>
+    </section>
+  )
+}`,
+              },
+              {
+                name: 'app/api/subscribe/route.ts',
+                action: 'create',
+                language: 'tsx',
+                code: `import { NextRequest, NextResponse } from 'next/server'
+
+export async function POST(request: NextRequest) {
+  const { email } = await request.json()
+  if (!email) {
+    return NextResponse.json({ error: 'Email required' }, { status: 400 })
+  }
+  // TODO: save to your email provider
+  console.log('New subscriber:', email)
+  return NextResponse.json({ success: true })
+}`,
+              },
             ],
           },
           todos: [
@@ -220,11 +261,69 @@ export function ChatView({ activeThread }: ChatViewProps) {
             "The user wants updates across multiple files. I'll edit the page, hero, and constants files to reflect the new copy, generate an OG image, and update the env file with the new deploy URL. The Reviewer agent will validate the changes before deploy.",
           fileActivity: {
             files: [
-              { name: 'app/page.tsx', action: 'edit', additions: 12, deletions: 4 },
-              { name: 'components/hero.tsx', action: 'edit', additions: 6, deletions: 2 },
-              { name: 'lib/constants.ts', action: 'edit', additions: 3, deletions: 1 },
+              {
+                name: 'app/page.tsx',
+                action: 'edit',
+                additions: 12,
+                deletions: 4,
+                language: 'tsx',
+                code: `import { Hero } from '@/components/hero'
+import { Features } from '@/components/features'
+
++ export const metadata = {
++   title: 'Pulse.ai — Ship faster with AI',
++   description: 'The AI workspace for builders.',
++ }
+
+export default function Home() {
+  return (
+    <main>
+      <Hero />
++     <Features />
+    </main>
+  )
+}`,
+              },
+              {
+                name: 'components/hero.tsx',
+                action: 'edit',
+                additions: 6,
+                deletions: 2,
+                language: 'tsx',
+                code: `export function Hero() {
+  return (
+    <section className="py-32">
+      <h1 className="text-6xl font-bold">
+-       One workspace.
+-       Infinite intelligence.
++       Ship faster with AI.
++       <br />
++       <span className="text-muted-foreground">From prompt to production.</span>
+      </h1>
+    </section>
+  )
+}`,
+              },
+              {
+                name: 'lib/constants.ts',
+                action: 'edit',
+                additions: 3,
+                deletions: 1,
+                language: 'tsx',
+                code: `- export const SITE_NAME = 'Pulse.ai'
++ export const SITE_NAME = 'Pulse.ai'
++ export const TAGLINE = 'Ship faster with AI'
++ export const DESCRIPTION = 'The AI workspace for builders'`,
+              },
               { name: 'public/og.png', action: 'create' },
-              { name: '.env.local', action: 'edit', additions: 1, deletions: 0 },
+              {
+                name: '.env.local',
+                action: 'edit',
+                additions: 1,
+                deletions: 0,
+                language: 'bash',
+                code: `+ NEXT_PUBLIC_DEPLOY_URL=https://pulse-pr-42.vercel.app`,
+              },
             ],
           },
           todos: [

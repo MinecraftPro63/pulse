@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "The settings page has a dark theme.  \n\n1) Yes, there’s an “API Keys” section with input fields for Claude, OpenAI, and Gemini API keys.  \n2) Yes, there’s a “System Prompt” section (partially visible at the bottom) with a textarea.  \n3) No, a “Save changes” button is not visible.  \n4) Yes, hints under each API key field (e.g., “Get from console.anthropic.com … API Keys”) tell where to get the key.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782182013,
+  "id": "20260623103331be504b476c5c4c5e",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623103331be504b476c5c4c5e",
+  "usage": {
+    "completion_tokens": 112,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1058,
+    "prompt_tokens_details": {
+      "cached_tokens": 6
+    },
+    "total_tokens": 1170
+  }
+}
