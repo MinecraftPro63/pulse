@@ -84,6 +84,8 @@ async function callGemini(
 
   // Map display model names to actual Gemini model IDs
   const modelMap: Record<string, string> = {
+    'gemini-2.5-flash': 'gemini-2.5-flash',
+    'gemini-2.5-pro': 'gemini-2.5-pro',
     'gemini-2.0-flash': 'gemini-2.0-flash',
     'gemini-1.5-pro': 'gemini-1.5-pro',
     'gemini-1.5-flash': 'gemini-1.5-flash',

@@ -70,13 +70,13 @@ export async function POST(request: NextRequest) {
     const now = new Date().toISOString()
     await execute(
       `INSERT INTO "Chat" (id, title, userId, model, pinned, createdAt, updatedAt) VALUES (?, ?, ?, ?, 0, ?, ?)`,
-      [id, title || 'New chat', user.id, model || 'claude-opus-4-8', now, now]
+      [id, title || 'New chat', user.id, model || 'gemini-2.5-flash', now, now]
     )
     return NextResponse.json({
       chat: {
         id,
         title: title || 'New chat',
-        model: model || 'claude-opus-4-8',
+        model: model || 'gemini-2.5-flash',
         pinned: false,
         createdAt: now,
         updatedAt: now,
