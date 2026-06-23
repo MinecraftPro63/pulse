@@ -18,6 +18,8 @@ interface MessageRow {
   role: string
   content: string
   tokens: number | null
+  inputTokens: number | null
+  outputTokens: number | null
   attachments: string | null
   thoughtProcess: string | null
   fileActivity: string | null
@@ -45,7 +47,7 @@ export async function GET(
   }
 
   const messages = await query<MessageRow>(
-    `SELECT id, role, content, tokens, attachments, thoughtProcess, fileActivity, todos, citations, createdAt FROM "Message" WHERE chatId = ? ORDER BY createdAt ASC`,
+    `SELECT id, role, content, tokens, inputTokens, outputTokens, attachments, thoughtProcess, fileActivity, todos, citations, createdAt FROM "Message" WHERE chatId = ? ORDER BY createdAt ASC`,
     [id]
   )
 
@@ -62,6 +64,8 @@ export async function GET(
         role: m.role,
         content: m.content,
         tokens: m.tokens,
+        inputTokens: m.inputTokens ?? undefined,
+        outputTokens: m.outputTokens ?? undefined,
         thoughtProcess: m.thoughtProcess ?? undefined,
         fileActivity: m.fileActivity ? JSON.parse(m.fileActivity) : undefined,
         todos: m.todos ? JSON.parse(m.todos) : undefined,

@@ -52,6 +52,8 @@ export function ChatView({ activeThread, selectedModelId, onChatCreated }: ChatV
                 minute: '2-digit',
               }),
               tokens: m.tokens as number | undefined,
+              inputTokens: m.inputTokens as number | undefined,
+              outputTokens: m.outputTokens as number | undefined,
               thoughtProcess: m.thoughtProcess as string | undefined,
               fileActivity: m.fileActivity as FileActivity | undefined,
               todos: m.todos as TodoItem[] | undefined,
@@ -190,6 +192,7 @@ export function ChatView({ activeThread, selectedModelId, onChatCreated }: ChatV
       content: text,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
       tokens: Math.max(8, Math.round((text.trim() || '').split(/\s+/).length * 1.4)),
+      inputTokens: Math.max(8, Math.round((text.trim() || '').split(/\s+/).length * 1.4)),
       attachments: uploadedAttachments,
     }
     setLocalMessages((m) => [...m, userMsg])
@@ -260,11 +263,15 @@ export function ChatView({ activeThread, selectedModelId, onChatCreated }: ChatV
 
       // Parse code blocks from the AI response → create file activity entries
       const fileActivity = parseCodeBlocks(aiData.content)
+      // Strip code blocks from the displayed message text (they show as file cards instead)
+      const displayContent = fileActivity
+        ? aiData.content.replace(/```(\w+)?\n[\s\S]*?```/g, '').replace(/\n{3,}/g, '\n\n').trim()
+        : aiData.content
 
       const aiMsg: ChatMessage = {
         id: `a-${Date.now()}`,
         role: 'assistant',
-        content: aiData.content,
+        content: displayContent || (fileActivity ? '' : aiData.content),
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         tokens: aiData.tokens,
         inputTokens: aiData.inputTokens,
@@ -283,8 +290,10 @@ export function ChatView({ activeThread, selectedModelId, onChatCreated }: ChatV
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             role: 'assistant',
-            content: aiMsg.content,
+            content: aiData.content, // Store full content (with code blocks) in DB
             tokens: aiMsg.tokens,
+            inputTokens: aiMsg.inputTokens,
+            outputTokens: aiMsg.outputTokens,
             thoughtProcess: aiMsg.thoughtProcess,
             fileActivity: aiMsg.fileActivity,
           }),
@@ -1249,7 +1258,6 @@ function TypingIndicator({ progressSteps }: { progressSteps: { text: string; don
               <span className={cn(step.done ? 'text-muted-foreground' : 'text-foreground')}>
                 {step.text}
               </span>
-              {step.done && <Check className="h-3 w-3 text-foreground/50" />}
             </motion.div>
           ))}
         </div>

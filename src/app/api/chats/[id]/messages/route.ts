@@ -79,6 +79,8 @@ export async function POST(
     role,
     content,
     tokens,
+    inputTokens,
+    outputTokens,
     attachments,
     thoughtProcess,
     fileActivity,
@@ -93,13 +95,15 @@ export async function POST(
   const msgId = generateId()
   const now = new Date().toISOString()
   await execute(
-    `INSERT INTO "Message" (id, chatId, role, content, tokens, attachments, thoughtProcess, fileActivity, todos, citations, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    `INSERT INTO "Message" (id, chatId, role, content, tokens, inputTokens, outputTokens, attachments, thoughtProcess, fileActivity, todos, citations, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
     [
       msgId,
       id,
       role,
       content,
       tokens ?? null,
+      inputTokens ?? null,
+      outputTokens ?? null,
       attachments ? JSON.stringify(attachments) : null,
       thoughtProcess ?? null,
       fileActivity ? JSON.stringify(fileActivity) : null,
