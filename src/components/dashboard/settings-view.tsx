@@ -12,6 +12,7 @@ const SECTIONS = [
   { id: 'security', label: 'Security', icon: Shield },
   { id: 'billing', label: 'Billing', icon: CreditCard },
   { id: 'workspace', label: 'Workspace', icon: Globe },
+  { id: 'danger', label: 'Danger Zone', icon: Shield },
 ]
 
 export function SettingsView() {
@@ -61,6 +62,7 @@ export function SettingsView() {
           {active === 'api' && <ApiSection />}
           {active === 'billing' && <BillingSection />}
           {active === 'workspace' && <WorkspaceSection />}
+          {active === 'danger' && <DangerZoneSection />}
         </motion.div>
       </div>
     </div>
@@ -607,6 +609,98 @@ function WorkspaceSection() {
           <Toggle label="Require SSO for all members" defaultOn />
           <Toggle label="Auto-archive chats after 30 days" defaultOn={false} />
         </div>
+      </div>
+    </Card>
+  )
+}
+
+function DangerZoneSection() {
+  const [confirming, setConfirming] = React.useState(false)
+  const [confirmText, setConfirmText] = React.useState('')
+  const [deleting, setDeleting] = React.useState(false)
+  const [error, setError] = React.useState<string | null>(null)
+  const expectedText = 'DELETE'
+
+  const deleteAccount = async () => {
+    if (confirmText !== expectedText) {
+      setError(`Type "${expectedText}" to confirm`)
+      return
+    }
+    setDeleting(true)
+    setError(null)
+    try {
+      const response = await fetch('/api/auth/account', { method: 'DELETE' })
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}))
+        throw new Error(data.error || 'Failed to delete account')
+      }
+      // Redirect to login page — the session cookie is cleared by the API
+      window.location.href = '/'
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Failed to delete account')
+      setDeleting(false)
+    }
+  }
+
+  return (
+    <Card title="Danger Zone" desc="Irreversible and destructive actions. Proceed with caution.">
+      <div className="rounded-lg border border-foreground/20 bg-foreground/5 p-4">
+        <h4 className="text-sm font-semibold text-foreground">Delete account</h4>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Permanently delete your account and all associated data — chats, messages,
+          settings, and API keys. This action cannot be undone. Your uploaded files
+          in R2 will remain unless you delete them manually.
+        </p>
+
+        {!confirming ? (
+          <button
+            onClick={() => setConfirming(true)}
+            className="mt-4 rounded-lg border border-foreground/30 px-4 py-2 text-xs font-medium text-foreground transition-colors hover:bg-foreground hover:text-background"
+          >
+            Delete account
+          </button>
+        ) : (
+          <div className="mt-4 space-y-3">
+            <div>
+              <label className="mb-1.5 block text-xs font-medium text-muted-foreground">
+                Type <span className="font-mono font-bold text-foreground">{expectedText}</span> to confirm
+              </label>
+              <input
+                type="text"
+                value={confirmText}
+                onChange={(e) => {
+                  setConfirmText(e.target.value)
+                  setError(null)
+                }}
+                placeholder={expectedText}
+                className="w-full rounded-lg border border-border/60 bg-background/60 px-3 py-2 text-sm outline-none focus:border-foreground/30"
+                autoFocus
+              />
+            </div>
+            {error && (
+              <p className="text-xs text-foreground">{error}</p>
+            )}
+            <div className="flex items-center gap-2">
+              <button
+                onClick={deleteAccount}
+                disabled={deleting}
+                className="rounded-lg bg-foreground px-4 py-2 text-xs font-medium text-background transition-opacity hover:opacity-90 disabled:opacity-50"
+              >
+                {deleting ? 'Deleting…' : `Permanently delete my account`}
+              </button>
+              <button
+                onClick={() => {
+                  setConfirming(false)
+                  setConfirmText('')
+                  setError(null)
+                }}
+                className="rounded-lg border border-border/60 bg-background/60 px-4 py-2 text-xs font-medium hover:bg-accent"
+              >
+                Cancel
+              </button>
+            </div>
+          </div>
+        )}
       </div>
     </Card>
   )

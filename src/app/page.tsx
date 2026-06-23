@@ -91,6 +91,17 @@ export default function Home() {
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
   }, [])
 
+  const handleLogout = React.useCallback(async () => {
+    try {
+      await fetch('/api/auth/logout', { method: 'POST' })
+    } catch {
+      // ignore — we'll go to login anyway
+    }
+    setView('login')
+    window.history.replaceState(null, '', '#login')
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
+  }, [])
+
   const handleNavigate = React.useCallback((id: string) => {
     if (id === 'chat') {
       // Clicking "Chat" in the workspace nav goes to the browse view
@@ -163,6 +174,7 @@ export default function Home() {
               onThreadSelect={handleThreadSelect}
               onNewChat={handleNewChat}
               onExit={exitToLanding}
+              onLogout={handleLogout}
               mobileOpen={mobileSidebarOpen}
               onMobileOpenChange={setMobileSidebarOpen}
               collapsed={sidebarCollapsed}

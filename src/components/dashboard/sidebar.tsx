@@ -45,6 +45,7 @@ interface SidebarProps {
   onThreadSelect: (threadId: string) => void
   onNewChat: () => void
   onExit: () => void
+  onLogout: () => void
   mobileOpen: boolean
   onMobileOpenChange: (open: boolean) => void
   collapsed: boolean
@@ -58,6 +59,7 @@ export function Sidebar({
   onThreadSelect,
   onNewChat,
   onExit,
+  onLogout,
   mobileOpen,
   onMobileOpenChange,
   collapsed,
@@ -437,6 +439,10 @@ export function Sidebar({
                 Upgrade to Enterprise
               </DropdownMenuItem>
               <DropdownMenuSeparator />
+              <DropdownMenuItem onClick={onLogout}>
+                <LogOut className="mr-2 h-4 w-4" />
+                Log out
+              </DropdownMenuItem>
               <DropdownMenuItem onClick={onExit}>
                 <LogOut className="mr-2 h-4 w-4" />
                 Back to website
