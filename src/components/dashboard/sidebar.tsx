@@ -68,6 +68,27 @@ export function Sidebar({
   // Fetch real chats from the DB
   const [threads, setThreads] = React.useState<ChatThread[]>([])
   const [logoHovered, setLogoHovered] = React.useState(false)
+  const [userInfo, setUserInfo] = React.useState<{ firstName: string | null; lastName: string | null; nickname: string | null; email: string } | null>(null)
+
+  // Fetch the real user's profile
+  React.useEffect(() => {
+    fetch('/api/settings')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.settings) {
+          setUserInfo({
+            firstName: data.settings.firstName,
+            lastName: data.settings.lastName,
+            nickname: data.settings.nickname,
+            email: data.settings.email,
+          })
+        }
+      })
+      .catch(() => {})
+  }, [active])
+
+  const displayName = userInfo?.nickname || userInfo?.firstName || 'User'
+  const initials = ((userInfo?.firstName?.[0] || '') + (userInfo?.lastName?.[0] || '')) || 'U'
 
   React.useEffect(() => {
     fetch('/api/chats')
@@ -394,12 +415,12 @@ export function Sidebar({
                   className="grid h-7 w-7 shrink-0 place-items-center rounded-full text-[10px] font-semibold text-background"
                   style={{ background: 'var(--foreground)' }}
                 >
-                  PA
+                  {initials}
                 </div>
                 {!collapsed && (
                   <div className="min-w-0 flex-1">
                     <div className="truncate text-[12px] font-medium text-foreground">
-                      Pulse Admin
+                      {displayName}
                     </div>
                     <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
                       <span>Pro plan</span>
@@ -416,8 +437,8 @@ export function Sidebar({
               className="w-52"
             >
               <div className="px-2 py-1.5">
-                <div className="text-sm font-semibold">Pulse Admin</div>
-                <div className="text-xs text-muted-foreground">admin@pulse.ai</div>
+                <div className="text-sm font-semibold">{displayName}</div>
+                <div className="text-xs text-muted-foreground">{userInfo?.email || ''}</div>
               </div>
               <DropdownMenuSeparator />
               <DropdownMenuItem
@@ -511,9 +532,10 @@ const TOPBAR_MODELS: TopbarModel[] = [
   { id: 'claude-sonnet-4-6', name: 'Claude Sonnet 4.6', vendor: 'Claude', description: 'Balanced speed and intelligence.' },
   { id: 'chatgpt-5-5', name: 'ChatGPT 5.5', vendor: 'ChatGPT', description: 'Latest OpenAI frontier model.' },
   { id: 'chatgpt-5', name: 'ChatGPT 5', vendor: 'ChatGPT', description: 'Previous generation. Reliable.' },
-  { id: 'gemini-3-pro', name: 'Gemini 3 Pro', vendor: 'Other', description: 'Google. Long context, multimodal.' },
-  { id: 'llama-4-405b', name: 'Llama 4 405B', vendor: 'Other', description: 'Open-source. Self-hostable.' },
-  { id: 'mistral-large-3', name: 'Mistral Large 3', vendor: 'Other', description: 'European. Strong code generation.' },
+  { id: 'gemini-2.0-flash', name: 'Gemini 2.0 Flash', vendor: 'Other', description: 'Fast, efficient. Great for most tasks.' },
+  { id: 'gemini-1.5-pro', name: 'Gemini 1.5 Pro', vendor: 'Other', description: 'Most capable. Long context window.' },
+  { id: 'gemini-1.5-flash', name: 'Gemini 1.5 Flash', vendor: 'Other', description: 'Lighter, faster. Good for simple tasks.' },
+  { id: 'gemini-1.5-flash-8b', name: 'Gemini 1.5 Flash 8B', vendor: 'Other', description: 'Smallest. Fastest. Free tier.' },
 ]
 
 export function Topbar({

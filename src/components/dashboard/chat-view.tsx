@@ -192,176 +192,27 @@ export function ChatView({ activeThread, onChatCreated }: ChatViewProps) {
       await persistUserMessage(finalChatId)
     }
 
-    setTimeout(() => {
-      // Pick a varied response — sometimes with file activity + todos
-      const responses: ChatMessage[] = [
-        {
-          id: `a-${Date.now()}`,
-          role: 'assistant',
-          content:
-            "Got it. I can spin up the next steps — want me to scaffold the page, draft feature bullets, or generate an OG image?",
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          tokens: 32,
-          thoughtProcess:
-            "The user is asking for next steps. I should offer concrete options rather than a vague response. Based on the current project state (landing page scaffolded), the logical next steps are: email capture, OG image generation, or feature bullet drafting. I'll present these as clear choices.",
-          citations: [{ label: 'notion://brand-voice', ref: 'notion' }],
-        },
-        {
-          id: `a-${Date.now()}`,
-          role: 'assistant',
-          content:
-            "Done. I've drafted the changes and queued the Reviewer agent. You can see the diff in the artifact panel on the right.",
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          tokens: 41,
-          thoughtProcess:
-            "The user needs a CTA section and a subscribe API. I'll create two files: a CTA component with copy that matches the brand voice, and a Next.js API route that handles email subscriptions. I checked the existing API patterns in the codebase — they use the App Router convention with route handlers.",
-          fileActivity: {
-            files: [
-              {
-                name: 'components/cta-section.tsx',
-                action: 'create',
-                language: 'tsx',
-                code: `export function CTASection() {
-  return (
-    <section className="py-24 text-center">
-      <h2 className="text-4xl font-bold">
-        Ready to ship?
-      </h2>
-      <p className="mt-4 text-muted-foreground">
-        Start free. No credit card required.
-      </p>
-      <form className="mt-8 flex gap-2 justify-center">
-        <input
-          type="email"
-          placeholder="you@company.com"
-          className="rounded-lg border px-4 py-3"
-        />
-        <button className="rounded-lg bg-foreground px-6 py-3 font-medium text-background">
-          Get started
-        </button>
-      </form>
-    </section>
-  )
-}`,
-              },
-              {
-                name: 'app/api/subscribe/route.ts',
-                action: 'create',
-                language: 'tsx',
-                code: `import { NextRequest, NextResponse } from 'next/server'
+    // Call the real AI API
+    try {
+      const aiResponse = await fetch(`/api/chats/${finalChatId}/ai`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ model: 'gemini-2.0-flash' }),
+      })
 
-export async function POST(request: NextRequest) {
-  const { email } = await request.json()
-  if (!email) {
-    return NextResponse.json({ error: 'Email required' }, { status: 400 })
-  }
-  // TODO: save to your email provider
-  console.log('New subscriber:', email)
-  return NextResponse.json({ success: true })
-}`,
-              },
-            ],
-          },
-          todos: [
-            { id: 'td-a1', text: 'Draft CTA copy', done: true },
-            { id: 'td-a2', text: 'Build subscribe API route', done: true },
-            { id: 'td-a3', text: 'Wire up form submission', done: false },
-          ],
-        },
-        {
-          id: `a-${Date.now()}`,
-          role: 'assistant',
-          content:
-            "I pulled five relevant snippets from your knowledge base. The top match is from `notion://brand-voice`. Want me to cite all five?",
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          tokens: 36,
-          citations: [{ label: 'notion://brand-voice', ref: 'notion' }],
-        },
-        {
-          id: `a-${Date.now()}`,
-          role: 'assistant',
-          content:
-            "Scaffolded. Three files created and a preview is deploying now. I'll ping you when it's live.",
-          timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-          tokens: 28,
-          thoughtProcess:
-            "The user wants updates across multiple files. I'll edit the page, hero, and constants files to reflect the new copy, generate an OG image, and update the env file with the new deploy URL. The Reviewer agent will validate the changes before deploy.",
-          fileActivity: {
-            files: [
-              {
-                name: 'app/page.tsx',
-                action: 'edit',
-                additions: 12,
-                deletions: 4,
-                language: 'tsx',
-                code: `import { Hero } from '@/components/hero'
-import { Features } from '@/components/features'
+      if (!aiResponse.ok) {
+        const err = await aiResponse.json().catch(() => ({ error: 'AI call failed' }))
+        throw new Error(err.error || 'AI call failed')
+      }
 
-+ export const metadata = {
-+   title: 'Pulse.ai — Ship faster with AI',
-+   description: 'The AI workspace for builders.',
-+ }
-
-export default function Home() {
-  return (
-    <main>
-      <Hero />
-+     <Features />
-    </main>
-  )
-}`,
-              },
-              {
-                name: 'components/hero.tsx',
-                action: 'edit',
-                additions: 6,
-                deletions: 2,
-                language: 'tsx',
-                code: `export function Hero() {
-  return (
-    <section className="py-32">
-      <h1 className="text-6xl font-bold">
--       One workspace.
--       Infinite intelligence.
-+       Ship faster with AI.
-+       <br />
-+       <span className="text-muted-foreground">From prompt to production.</span>
-      </h1>
-    </section>
-  )
-}`,
-              },
-              {
-                name: 'lib/constants.ts',
-                action: 'edit',
-                additions: 3,
-                deletions: 1,
-                language: 'tsx',
-                code: `- export const SITE_NAME = 'Pulse.ai'
-+ export const SITE_NAME = 'Pulse.ai'
-+ export const TAGLINE = 'Ship faster with AI'
-+ export const DESCRIPTION = 'The AI workspace for builders'`,
-              },
-              { name: 'public/og.png', action: 'create' },
-              {
-                name: '.env.local',
-                action: 'edit',
-                additions: 1,
-                deletions: 0,
-                language: 'bash',
-                code: `+ NEXT_PUBLIC_DEPLOY_URL=https://pulse-pr-42.vercel.app`,
-              },
-            ],
-          },
-          todos: [
-            { id: 'td-b1', text: 'Update hero copy', done: true },
-            { id: 'td-b2', text: 'Generate OG image', done: true },
-            { id: 'td-b3', text: 'Deploy preview', done: true },
-            { id: 'td-b4', text: 'Notify on deploy complete', done: false },
-          ],
-        },
-      ]
-      const aiMsg = responses[Math.floor(Math.random() * responses.length)]
+      const aiData = await aiResponse.json()
+      const aiMsg: ChatMessage = {
+        id: `a-${Date.now()}`,
+        role: 'assistant',
+        content: aiData.content,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        tokens: aiData.tokens,
+      }
       setLocalMessages((m) => [...m, aiMsg])
       setTyping(false)
 
@@ -374,14 +225,20 @@ export default function Home() {
             role: 'assistant',
             content: aiMsg.content,
             tokens: aiMsg.tokens,
-            thoughtProcess: aiMsg.thoughtProcess,
-            fileActivity: aiMsg.fileActivity,
-            todos: aiMsg.todos,
-            citations: aiMsg.citations,
           }),
         }).catch((e) => console.error('[save ai msg] failed:', e))
       }
-    }, 1600)
+    } catch (error) {
+      setTyping(false)
+      const errorMsg: ChatMessage = {
+        id: `e-${Date.now()}`,
+        role: 'assistant',
+        content: `⚠️ **Error:** ${error instanceof Error ? error.message : 'AI call failed'}\n\nMake sure you've added your API key in Settings → AI Models.`,
+        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        tokens: 0,
+      }
+      setLocalMessages((m) => [...m, errorMsg])
+    }
   }
 
   return (

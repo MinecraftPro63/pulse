@@ -608,6 +608,7 @@ function WorkspaceSection() {
           <Toggle label="Allow members to invite others" defaultOn={false} />
           <Toggle label="Require SSO for all members" defaultOn />
           <Toggle label="Auto-archive chats after 30 days" defaultOn={false} />
+          <Toggle label="Show tokens used per message" defaultOn={true} />
         </div>
       </div>
     </Card>

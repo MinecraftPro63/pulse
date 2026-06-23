@@ -13,6 +13,7 @@ interface SettingsRow {
   lastName: string | null
   nickname: string | null
   email: string
+  showTokens: number
 }
 
 export async function GET() {
@@ -22,7 +23,7 @@ export async function GET() {
   }
 
   const rows = await query<SettingsRow>(
-    `SELECT claudeApiKey, openaiApiKey, geminiApiKey, systemPrompt, firstName, lastName, nickname, email FROM "User" WHERE id = ?`,
+    `SELECT claudeApiKey, openaiApiKey, geminiApiKey, systemPrompt, firstName, lastName, nickname, email, showTokens FROM "User" WHERE id = ?`,
     [user.id]
   )
   if (rows.length === 0) {
@@ -40,6 +41,7 @@ export async function GET() {
       lastName: u.lastName ?? '',
       nickname: u.nickname ?? '',
       email: u.email,
+      showTokens: Boolean(u.showTokens),
     },
   })
 }
@@ -82,6 +84,10 @@ export async function PUT(request: NextRequest) {
     if (body.nickname !== undefined) {
       updates.push('nickname = ?')
       values.push(body.nickname || null)
+    }
+    if (body.showTokens !== undefined) {
+      updates.push('showTokens = ?')
+      values.push(body.showTokens ? 1 : 0)
     }
 
     updates.push('updatedAt = ?')
