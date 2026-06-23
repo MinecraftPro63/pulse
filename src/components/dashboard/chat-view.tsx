@@ -242,9 +242,9 @@ export function ChatView({ activeThread, selectedModelId, onChatCreated }: ChatV
     const progressInterval = startProgressSimulation()
     abortControllerRef.current = new AbortController()
 
-    // Call the real AI API
+    // Stream the AI response live
     try {
-      const aiResponse = await fetch(`/api/chats/${finalChatId}/ai`, {
+      const aiResponse = await fetch(`/api/chats/${finalChatId}/stream`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ model: selectedModelId || 'pulse-ai' }),
@@ -256,46 +256,113 @@ export function ChatView({ activeThread, selectedModelId, onChatCreated }: ChatV
         throw new Error(err.error || 'AI call failed')
       }
 
-      const aiData = await aiResponse.json()
-      // Clear progress steps — mark all as done
+      // Clear progress steps once we start getting data
       clearInterval(progressInterval)
       setProgressSteps([])
 
-      // Parse code blocks from the AI response → create file activity entries
-      const fileActivity = parseCodeBlocks(aiData.content)
-      // Strip code blocks from the displayed message text (they show as file cards instead)
-      const displayContent = fileActivity
-        ? aiData.content.replace(/```(\w+)?\n[\s\S]*?```/g, '').replace(/\n{3,}/g, '\n\n').trim()
-        : aiData.content
+      // Create a placeholder AI message that we'll update as chunks arrive
+      const aiMsgId = `a-${Date.now()}`
+      let fullContent = ''
+      let thinkingContent = ''
+      let totalTokens = 0
+      let inputTokens = 0
+      let outputTokens = 0
 
-      const aiMsg: ChatMessage = {
-        id: `a-${Date.now()}`,
+      // Add empty AI message to start showing it
+      setLocalMessages((m) => [...m, {
+        id: aiMsgId,
         role: 'assistant',
-        content: displayContent || (fileActivity ? '' : aiData.content),
+        content: '',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-        tokens: aiData.tokens,
-        inputTokens: aiData.inputTokens,
-        outputTokens: aiData.outputTokens,
-        thoughtProcess: progressSteps.map((s) => s.text).join('\n'),
-        fileActivity: fileActivity ?? undefined,
+        tokens: 0,
+        thoughtProcess: '',
+      }])
+
+      // Read the SSE stream
+      const reader = aiResponse.body?.getReader()
+      const decoder = new TextDecoder()
+      let buffer = ''
+
+      if (reader) {
+        while (true) {
+          const { done, value } = await reader.read()
+          if (done) break
+
+          buffer += decoder.decode(value, { stream: true })
+          const lines = buffer.split('\n\n')
+          buffer = lines.pop() || ''
+
+          for (const line of lines) {
+            if (!line.startsWith('data: ')) continue
+            try {
+              const data = JSON.parse(line.slice(6))
+
+              if (data.type === 'thinking') {
+                thinkingContent += data.content
+                setLocalMessages((m) => m.map((msg) =>
+                  msg.id === aiMsgId
+                    ? { ...msg, thoughtProcess: thinkingContent }
+                    : msg
+                ))
+              } else if (data.type === 'content') {
+                fullContent += data.content
+                // Strip code blocks for display, parse them as files
+                const fileActivity = parseCodeBlocks(fullContent)
+                const displayContent = fileActivity
+                  ? fullContent.replace(/```(\w+)?\n[\s\S]*?```/g, '').replace(/\n{3,}/g, '\n\n').trim()
+                  : fullContent
+                setLocalMessages((m) => m.map((msg) =>
+                  msg.id === aiMsgId
+                    ? { ...msg, content: displayContent, fileActivity: fileActivity ?? undefined }
+                    : msg
+                ))
+              } else if (data.type === 'done') {
+                totalTokens = data.tokens
+                inputTokens = data.inputTokens
+                outputTokens = data.outputTokens
+                setLocalMessages((m) => m.map((msg) =>
+                  msg.id === aiMsgId
+                    ? { ...msg, tokens: totalTokens, inputTokens, outputTokens }
+                    : msg
+                ))
+                // Update the user message's token count with real input tokens
+                setLocalMessages((m) => m.map((msg) =>
+                  msg.id === userMsg.id
+                    ? { ...msg, inputTokens: inputTokens || msg.inputTokens }
+                    : msg
+                ))
+              } else if (data.type === 'error') {
+                throw new Error(data.error)
+              }
+            } catch {
+              // skip unparseable lines
+            }
+          }
+        }
       }
-      setLocalMessages((m) => [...m, aiMsg])
+
       setTyping(false)
       setWaitingForAI(false)
 
-      // Persist the AI message to the database
+      // Parse final file activity
+      const fileActivity = parseCodeBlocks(fullContent)
+      const finalDisplayContent = fileActivity
+        ? fullContent.replace(/```(\w+)?\n[\s\S]*?```/g, '').replace(/\n{3,}/g, '\n\n').trim()
+        : fullContent
+
+      // Persist the AI message to the database (store full content)
       if (finalChatId) {
         fetch(`/api/chats/${finalChatId}/messages`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             role: 'assistant',
-            content: aiData.content, // Store full content (with code blocks) in DB
-            tokens: aiMsg.tokens,
-            inputTokens: aiMsg.inputTokens,
-            outputTokens: aiMsg.outputTokens,
-            thoughtProcess: aiMsg.thoughtProcess,
-            fileActivity: aiMsg.fileActivity,
+            content: fullContent,
+            tokens: totalTokens,
+            inputTokens,
+            outputTokens,
+            thoughtProcess: thinkingContent || undefined,
+            fileActivity: fileActivity ?? undefined,
           }),
         }).catch((e) => console.error('[save ai msg] failed:', e))
       }
@@ -309,7 +376,6 @@ export function ChatView({ activeThread, selectedModelId, onChatCreated }: ChatV
         return
       }
       const errMsg = error instanceof Error ? error.message : 'AI call failed'
-      // Check if it's a "no API key" error vs an API error (quota, rate limit, etc.)
       const isNoKey = errMsg.toLowerCase().includes('no gemini api key') ||
                        errMsg.toLowerCase().includes('no claude api key') ||
                        errMsg.toLowerCase().includes('no openai api key')
@@ -866,6 +932,7 @@ function parseInline(text: string) {
 }
 
 function MessageMeta({ message, align }: { message: ChatMessage; align: 'left' | 'right' }) {
+  const isUser = message.role === 'user'
   return (
     <div
       className={cn(
@@ -873,20 +940,20 @@ function MessageMeta({ message, align }: { message: ChatMessage; align: 'left' |
         align === 'right' ? 'justify-end' : 'justify-start'
       )}
     >
-      {typeof message.tokens === 'number' && (
-        <>
-          {typeof message.inputTokens === 'number' && typeof message.outputTokens === 'number' ? (
-            <>
-              <span>{message.inputTokens} in</span>
-              <span className="text-border">·</span>
-              <span>{message.outputTokens} out</span>
-              <span className="text-border">·</span>
-              <span>{message.tokens} total</span>
-            </>
-          ) : (
-            <span>{message.tokens} tokens</span>
-          )}
-        </>
+      {isUser ? (
+        // User messages: show input tokens
+        typeof message.inputTokens === 'number' && message.inputTokens > 0 ? (
+          <span>{message.inputTokens} in</span>
+        ) : typeof message.tokens === 'number' ? (
+          <span>{message.tokens} tokens</span>
+        ) : null
+      ) : (
+        // AI messages: show only output tokens
+        typeof message.outputTokens === 'number' && message.outputTokens > 0 ? (
+          <span>{message.outputTokens} out</span>
+        ) : typeof message.tokens === 'number' && message.tokens > 0 ? (
+          <span>{message.tokens} tokens</span>
+        ) : null
       )}
     </div>
   )
