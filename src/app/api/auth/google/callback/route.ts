@@ -6,28 +6,25 @@ export const runtime = 'nodejs'
 
 /**
  * GET /api/auth/google/callback
- * Google redirects here after the user consents. We:
- * 1. Exchange the code for an access token
- * 2. Use the token to fetch the user's Google profile
- * 3. Find or create the user in D1
- * 4. Create a session and redirect to the dashboard
+ * Google redirects here after the user consents.
+ * The redirect URI is dynamically determined from the request origin.
  */
 export async function GET(request: NextRequest) {
-  const { searchParams } = new URL(request.url)
+  const { searchParams, origin } = new URL(request.url)
   const code = searchParams.get('code')
   const error = searchParams.get('error')
 
   if (error) {
-    return NextResponse.redirect(new URL(`/#login?error=${error}`, request.url))
+    return NextResponse.redirect(new URL(`/#login?error=${error}`, origin))
   }
 
   if (!code) {
-    return NextResponse.redirect(new URL('/#login', request.url))
+    return NextResponse.redirect(new URL('/#login', origin))
   }
 
   const clientId = process.env.GOOGLE_CLIENT_ID
   const clientSecret = process.env.GOOGLE_CLIENT_SECRET
-  const redirectUri = process.env.GOOGLE_REDIRECT_URI || 'http://localhost:3000/api/auth/google/callback'
+  const redirectUri = `${origin}/api/auth/google/callback`
 
   // 1. Exchange code for access token
   const tokenResponse = await fetch('https://oauth2.googleapis.com/token', {
@@ -44,7 +41,7 @@ export async function GET(request: NextRequest) {
 
   if (!tokenResponse.ok) {
     console.error('[google callback] Token exchange failed:', await tokenResponse.text())
-    return NextResponse.redirect(new URL('/#login?error=token_exchange_failed', request.url))
+    return NextResponse.redirect(new URL('/#login?error=token_exchange_failed', origin))
   }
 
   const tokenData = await tokenResponse.json()
@@ -57,13 +54,13 @@ export async function GET(request: NextRequest) {
 
   if (!profileResponse.ok) {
     console.error('[google callback] Profile fetch failed:', await profileResponse.text())
-    return NextResponse.redirect(new URL('/#login?error=profile_fetch_failed', request.url))
+    return NextResponse.redirect(new URL('/#login?error=profile_fetch_failed', origin))
   }
 
   const profile = await profileResponse.json()
   const email = profile.email?.toLowerCase()
   if (!email) {
-    return NextResponse.redirect(new URL('/#login?error=no_email', request.url))
+    return NextResponse.redirect(new URL('/#login?error=no_email', origin))
   }
 
   // 3. Find or create the user in D1
@@ -75,17 +72,14 @@ export async function GET(request: NextRequest) {
   let userId: string
 
   if (existing.length > 0) {
-    // User exists — log them in
     userId = existing[0].id
   } else {
-    // Create a new user (no password — Google auth only)
     userId = generateId()
     const now = new Date().toISOString()
     const firstName = profile.given_name || ''
     const lastName = profile.family_name || ''
     const nickname = profile.given_name || null
     const avatarUrl = profile.picture || null
-    // Generate a random password hash (never used, but column is NOT NULL)
     const passwordHash = `google-oauth-${Math.random().toString(36)}`
 
     await execute(
@@ -97,6 +91,6 @@ export async function GET(request: NextRequest) {
   // 4. Create a session
   await createSession(userId)
 
-  // 5. Redirect to the dashboard
-  return NextResponse.redirect(new URL('/#app', request.url))
+  // 5. Redirect to the dashboard (relative URL — works on any domain)
+  return NextResponse.redirect(new URL('/#app', origin))
 }

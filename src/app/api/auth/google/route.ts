@@ -1,18 +1,22 @@
-import { NextResponse } from 'next/server'
+import { NextRequest, NextResponse } from 'next/server'
 
 export const runtime = 'nodejs'
 
 /**
  * GET /api/auth/google
  * Redirects the user to Google's OAuth consent screen.
+ * Uses the request's origin as the redirect URI (dynamic — works with any domain).
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
   const clientId = process.env.GOOGLE_CLIENT_ID
-  const redirectUri = process.env.GOOGLE_REDIRECT_URI || 'http://localhost:3000/api/auth/google/callback'
-
   if (!clientId) {
     return NextResponse.json({ error: 'Google OAuth not configured' }, { status: 500 })
   }
+
+  // Dynamically determine the redirect URI from the request origin
+  // This works whether you're on localhost or a preview URL
+  const origin = request.nextUrl.origin
+  const redirectUri = `${origin}/api/auth/google/callback`
 
   const params = new URLSearchParams({
     client_id: clientId,
