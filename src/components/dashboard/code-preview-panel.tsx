@@ -228,8 +228,8 @@ function StreamingCode({
     setDisplayedLength(0)
     setDone(false)
     const total = code.length
-    // Stream at ~4 chars per tick, 12ms interval → ~330 chars/sec
-    const charsPerTick = 4
+    // Stream at ~8 chars per tick, 30ms interval → ~266 chars/sec (fewer re-renders)
+    const charsPerTick = 8
     const interval = setInterval(() => {
       setDisplayedLength((prev) => {
         const next = prev + charsPerTick
@@ -240,7 +240,7 @@ function StreamingCode({
         }
         return next
       })
-    }, 12)
+    }, 30)
     return () => clearInterval(interval)
   }, [refreshKey])
 

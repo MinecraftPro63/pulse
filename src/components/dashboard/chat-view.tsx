@@ -15,6 +15,7 @@ interface ChatViewProps {
 export function ChatView({ activeThread, onChatCreated }: ChatViewProps) {
   const [input, setInput] = React.useState('')
   const [typing, setTyping] = React.useState(false)
+  const [waitingForAI, setWaitingForAI] = React.useState(false)
   const [localMessages, setLocalMessages] = React.useState<ChatMessage[]>([])
   const [loadingMessages, setLoadingMessages] = React.useState(true)
   const [selectedFile, setSelectedFile] = React.useState<ActivityFile | null>(null)
@@ -118,10 +119,12 @@ export function ChatView({ activeThread, onChatCreated }: ChatViewProps) {
 
   const send = async () => {
     if (!input.trim() && attachments.length === 0) return
+    if (waitingForAI) return // Prevent double-sending while AI is responding
     const text = input
     const pending = attachments
     setInput('')
     setAttachments([])
+    setWaitingForAI(true)
 
     // Upload any pending attachments to R2 (only happens now — not when selected)
     let uploadedAttachments: Attachment[] | undefined
@@ -215,6 +218,7 @@ export function ChatView({ activeThread, onChatCreated }: ChatViewProps) {
       }
       setLocalMessages((m) => [...m, aiMsg])
       setTyping(false)
+      setWaitingForAI(false)
 
       // Persist the AI message to the database
       if (finalChatId) {
@@ -230,6 +234,7 @@ export function ChatView({ activeThread, onChatCreated }: ChatViewProps) {
       }
     } catch (error) {
       setTyping(false)
+      setWaitingForAI(false)
       const errMsg = error instanceof Error ? error.message : 'AI call failed'
       // Check if it's a "no API key" error vs an API error (quota, rate limit, etc.)
       const isNoKey = errMsg.toLowerCase().includes('no gemini api key') ||
@@ -416,11 +421,15 @@ export function ChatView({ activeThread, onChatCreated }: ChatViewProps) {
               </div>
               <button
                 onClick={send}
-                disabled={!input.trim() && attachments.length === 0}
+                disabled={(!input.trim() && attachments.length === 0) || waitingForAI}
                 className="grid h-8 w-8 place-items-center rounded-lg bg-foreground text-background shadow-lg transition-all hover:opacity-90 disabled:opacity-40 disabled:shadow-none"
                 aria-label="Send"
               >
-                <Send className="h-3.5 w-3.5" />
+                {waitingForAI ? (
+                  <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-background/30 border-t-background" />
+                ) : (
+                  <Send className="h-3.5 w-3.5" />
+                )}
               </button>
             </div>
           </div>
@@ -1031,15 +1040,18 @@ function TypingIndicator() {
       animate={{ opacity: 1 }}
       className="mb-8"
     >
-      <div className="flex items-center gap-1.5">
-        {[0, 1, 2].map((i) => (
-          <motion.span
-            key={i}
-            className="h-1.5 w-1.5 rounded-full bg-foreground"
-            animate={{ opacity: [0.3, 1, 0.3], y: [0, -3, 0] }}
-            transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15 }}
-          />
-        ))}
+      <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
+          {[0, 1, 2].map((i) => (
+            <motion.span
+              key={i}
+              className="h-1.5 w-1.5 rounded-full bg-foreground"
+              animate={{ opacity: [0.3, 1, 0.3], y: [0, -3, 0] }}
+              transition={{ duration: 0.9, repeat: Infinity, delay: i * 0.15 }}
+            />
+          ))}
+        </div>
+        <span className="text-[11px] text-muted-foreground">Thinking…</span>
       </div>
     </motion.div>
   )
