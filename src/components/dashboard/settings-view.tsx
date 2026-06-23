@@ -122,6 +122,8 @@ function ProfileSection() {
     nickname: string
     email: string
   } | null>(null)
+  const [saving, setSaving] = React.useState(false)
+  const [saved, setSaved] = React.useState(false)
 
   React.useEffect(() => {
     fetch('/api/settings')
@@ -137,6 +139,27 @@ function ProfileSection() {
         }
       })
   }, [])
+
+  const save = async () => {
+    if (!profile) return
+    setSaving(true)
+    setSaved(false)
+    try {
+      await fetch('/api/settings', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          firstName: profile.firstName,
+          lastName: profile.lastName,
+          nickname: profile.nickname,
+        }),
+      })
+      setSaved(true)
+      setTimeout(() => setSaved(false), 2000)
+    } finally {
+      setSaving(false)
+    }
+  }
 
   if (!profile) {
     return (
@@ -165,20 +188,59 @@ function ProfileSection() {
         </div>
       </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <Field label="First name" value={profile.firstName} />
-        <Field label="Last name" value={profile.lastName} />
-        <Field label="Nickname" value={profile.nickname} />
-        <Field label="Email" value={profile.email} type="email" />
+        <div>
+          <label className="mb-1.5 block text-xs font-medium text-muted-foreground">First name</label>
+          <input
+            type="text"
+            value={profile.firstName}
+            onChange={(e) => setProfile({ ...profile, firstName: e.target.value })}
+            className="w-full rounded-lg border border-border/60 bg-background/60 px-3 py-2 text-sm outline-none focus:border-foreground/30"
+          />
+        </div>
+        <div>
+          <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Last name</label>
+          <input
+            type="text"
+            value={profile.lastName}
+            onChange={(e) => setProfile({ ...profile, lastName: e.target.value })}
+            className="w-full rounded-lg border border-border/60 bg-background/60 px-3 py-2 text-sm outline-none focus:border-foreground/30"
+          />
+        </div>
+        <div>
+          <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Nickname</label>
+          <input
+            type="text"
+            value={profile.nickname}
+            onChange={(e) => setProfile({ ...profile, nickname: e.target.value })}
+            className="w-full rounded-lg border border-border/60 bg-background/60 px-3 py-2 text-sm outline-none focus:border-foreground/30"
+          />
+        </div>
+        <div>
+          <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Email</label>
+          <input
+            type="email"
+            value={profile.email}
+            disabled
+            className="w-full rounded-lg border border-border/60 bg-background/30 px-3 py-2 text-sm outline-none opacity-60"
+          />
+        </div>
       </div>
       <p className="mt-2 text-[11px] text-muted-foreground">
         Nickname is what the AI will call you in chats.
       </p>
-      <div className="mt-4 flex justify-end gap-2">
-        <button className="rounded-lg border border-border/60 bg-background/60 px-4 py-2 text-xs font-medium hover:bg-accent">
-          Cancel
-        </button>
-        <button className="rounded-lg bg-foreground px-4 py-2 text-xs font-medium text-background shadow-lg">
-          Save changes
+      <div className="mt-4 flex items-center justify-end gap-3">
+        {saved && (
+          <span className="flex items-center gap-1 text-xs text-foreground">
+            <Check className="h-3.5 w-3.5" />
+            Saved
+          </span>
+        )}
+        <button
+          onClick={save}
+          disabled={saving}
+          className="rounded-lg bg-foreground px-4 py-2 text-xs font-medium text-background shadow-lg transition-opacity hover:opacity-90 disabled:opacity-50"
+        >
+          {saving ? 'Saving…' : 'Save changes'}
         </button>
       </div>
     </Card>

@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Yes, this is the chat browse view. It shows 'No chats yet' (no existing chats listed).",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782182521,
+  "id": "202606231041567d99f81f2f54476a",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202606231041567d99f81f2f54476a",
+  "usage": {
+    "completion_tokens": 25,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1004,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 1029
+  }
+}

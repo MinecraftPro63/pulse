@@ -105,23 +105,12 @@ export default function Home() {
     setActivePage('chat')
   }, [])
 
-  const handleNewChat = React.useCallback(async () => {
-    // Create a new chat in the DB, then open it
-    try {
-      const response = await fetch('/api/chats', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ title: 'New chat', model: selectedModelId }),
-      })
-      if (!response.ok) return
-      const data = await response.json()
-      setActiveThread(data.chat.id)
-      setActivePage('chat')
-      setChatBrowseRefreshKey((k) => k + 1)
-    } catch {
-      // ignore
-    }
-  }, [selectedModelId])
+  const handleNewChat = React.useCallback(() => {
+    // Don't create a chat in the DB yet — just open an empty conversation view.
+    // The chat gets persisted only when the first message is sent (lazy create).
+    setActiveThread('')
+    setActivePage('chat')
+  }, [])
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -198,7 +187,15 @@ export default function Home() {
                     transition={{ duration: 0.25 }}
                     className="h-full"
                   >
-                    {activePage === 'chat' && <ChatView activeThread={activeThread} />}
+                    {activePage === 'chat' && (
+                      <ChatView
+                        activeThread={activeThread}
+                        onChatCreated={(chatId) => {
+                          setActiveThread(chatId)
+                          setChatBrowseRefreshKey((k) => k + 1)
+                        }}
+                      />
+                    )}
                     {activePage === 'chat-browse' && (
                       <ChatBrowseView
                         onOpenChat={(chatId) => {

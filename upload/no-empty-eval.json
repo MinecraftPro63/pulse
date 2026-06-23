@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "No chats yet (empty state)",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782182604,
+  "id": "202606231043092ed817ce2576474c",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202606231043092ed817ce2576474c",
+  "usage": {
+    "completion_tokens": 10,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1003,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 1013
+  }
+}

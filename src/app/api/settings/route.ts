@@ -77,6 +77,16 @@ export async function PUT(request: NextRequest) {
     if (body.systemPrompt !== undefined && body.systemPrompt !== null) {
       data.systemPrompt = body.systemPrompt || null
     }
+    // Profile fields
+    if (body.firstName !== undefined) {
+      data.firstName = body.firstName || null
+    }
+    if (body.lastName !== undefined) {
+      data.lastName = body.lastName || null
+    }
+    if (body.nickname !== undefined) {
+      data.nickname = body.nickname || null
+    }
 
     await db.user.update({
       where: { id: user.id },

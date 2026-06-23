@@ -9,9 +9,10 @@ import { cn } from '@/lib/utils'
 
 interface ChatViewProps {
   activeThread: string
+  onChatCreated?: (chatId: string) => void
 }
 
-export function ChatView({ activeThread }: ChatViewProps) {
+export function ChatView({ activeThread, onChatCreated }: ChatViewProps) {
   const [input, setInput] = React.useState('')
   const [typing, setTyping] = React.useState(false)
   const [localMessages, setLocalMessages] = React.useState<ChatMessage[]>([])
@@ -151,9 +152,10 @@ export function ChatView({ activeThread }: ChatViewProps) {
     setLocalMessages((m) => [...m, userMsg])
     setTyping(true)
 
-    // Persist the user message to the database
-    if (activeThread) {
-      fetch(`/api/chats/${activeThread}/messages`, {
+    // Persist the user message to the database.
+    // If there's no activeThread, lazy-create the chat first (title from first message).
+    const persistUserMessage = async (chatId: string) => {
+      await fetch(`/api/chats/${chatId}/messages`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -163,6 +165,31 @@ export function ChatView({ activeThread }: ChatViewProps) {
           attachments: uploadedAttachments,
         }),
       }).catch((e) => console.error('[save user msg] failed:', e))
+    }
+
+    let chatId = activeThread
+    if (!chatId) {
+      // Lazy-create: make the chat with the first message as the title
+      const title = text.slice(0, 50) + (text.length > 50 ? '…' : '')
+      try {
+        const createRes = await fetch('/api/chats', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ title }),
+        })
+        if (createRes.ok) {
+          const data = await createRes.json()
+          chatId = data.chat.id
+          // Notify the parent so the sidebar + browse view update
+          if (onChatCreated) onChatCreated(chatId)
+        }
+      } catch (e) {
+        console.error('[create chat] failed:', e)
+      }
+    }
+    const finalChatId = chatId
+    if (finalChatId) {
+      await persistUserMessage(finalChatId)
     }
 
     setTimeout(() => {
@@ -339,8 +366,8 @@ export default function Home() {
       setTyping(false)
 
       // Persist the AI message to the database
-      if (activeThread) {
-        fetch(`/api/chats/${activeThread}/messages`, {
+      if (finalChatId) {
+        fetch(`/api/chats/${finalChatId}/messages`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
