@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "The chat browse view shows one chat in the main area. The title is \"New chat\", with the last message preview: \"Got it. I can spin up the next steps — want me to scaffold the page, draft feature bullets, or generate an OG i...\". A timestamp \"just now\" is present.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782181134,
+  "id": "20260623101851cfa43df8032e4c46",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623101851cfa43df8032e4c46",
+  "usage": {
+    "completion_tokens": 65,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1011,
+    "prompt_tokens_details": {
+      "cached_tokens": 6
+    },
+    "total_tokens": 1076
+  }
+}

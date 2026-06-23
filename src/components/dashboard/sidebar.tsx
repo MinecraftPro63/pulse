@@ -63,9 +63,33 @@ export function Sidebar({
   collapsed,
   onCollapsedChange,
 }: SidebarProps) {
-  const pinnedThreads = CHAT_THREADS.filter((t) => t.pinned)
-  const recentThreads = CHAT_THREADS.filter((t) => !t.pinned)
+  // Fetch real chats from the DB
+  const [threads, setThreads] = React.useState<ChatThread[]>([])
   const [logoHovered, setLogoHovered] = React.useState(false)
+
+  React.useEffect(() => {
+    fetch('/api/chats')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.chats) {
+          setThreads(
+            data.chats.map((c: { id: string; title: string; pinned: boolean; updatedAt: string }) => ({
+              id: c.id,
+              title: c.title,
+              preview: '',
+              timestamp: '',
+              pinned: c.pinned,
+            }))
+          )
+        }
+      })
+      .catch(() => {
+        // ignore — keep empty
+      })
+  }, [active, activeThread])
+
+  const pinnedThreads = threads.filter((t) => t.pinned)
+  const recentThreads = threads.filter((t) => !t.pinned)
 
   return (
     <>
@@ -443,19 +467,14 @@ function ThreadButton({
       )}
     >
       <div className="min-w-0 flex-1">
-        <div className="flex items-center justify-between gap-1.5">
-          <span
-            className={cn(
-              'truncate text-[12px] font-medium',
-              active ? 'text-foreground' : 'text-foreground/85'
-            )}
-          >
-            {thread.title}
-          </span>
-          <span className="shrink-0 text-[9px] text-muted-foreground/70">
-            {thread.timestamp}
-          </span>
-        </div>
+        <span
+          className={cn(
+            'block truncate text-[12px] font-medium',
+            active ? 'text-foreground' : 'text-foreground/85'
+          )}
+        >
+          {thread.title}
+        </span>
       </div>
       {thread.unread && (
         <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-foreground" />

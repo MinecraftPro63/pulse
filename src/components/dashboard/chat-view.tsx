@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Paperclip, Send, Sparkles, Globe, FileUp, Code2, ChevronDown, Zap, FileText, FilePlus, FileEdit, FileX, Check, ListTodo, CheckCircle2, Circle, Brain, ExternalLink } from 'lucide-react'
-import { CHAT_MESSAGES, type ChatMessage, type TodoItem, type ActivityFile, type Attachment } from '@/lib/constants'
+import { CHAT_MESSAGES, type ChatMessage, type TodoItem, type ActivityFile, type Attachment, type FileActivity } from '@/lib/constants'
 import { CodePreviewPanel } from '@/components/dashboard/code-preview-panel'
 import { cn } from '@/lib/utils'
 
@@ -14,7 +14,8 @@ interface ChatViewProps {
 export function ChatView({ activeThread }: ChatViewProps) {
   const [input, setInput] = React.useState('')
   const [typing, setTyping] = React.useState(false)
-  const [localMessages, setLocalMessages] = React.useState<ChatMessage[]>(CHAT_MESSAGES)
+  const [localMessages, setLocalMessages] = React.useState<ChatMessage[]>([])
+  const [loadingMessages, setLoadingMessages] = React.useState(true)
   const [selectedFile, setSelectedFile] = React.useState<ActivityFile | null>(null)
   const [attachments, setAttachments] = React.useState<Attachment[]>([])
   const [uploading, setUploading] = React.useState(false)
@@ -23,6 +24,43 @@ export function ChatView({ activeThread }: ChatViewProps) {
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const messagesEndRef = React.useRef<HTMLDivElement>(null)
   const dragCounter = React.useRef(0)
+
+  // Fetch messages from DB when the thread changes
+  React.useEffect(() => {
+    if (!activeThread) {
+      setLocalMessages([])
+      setLoadingMessages(false)
+      return
+    }
+    setLoadingMessages(true)
+    fetch(`/api/chats/${activeThread}`)
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (data?.chat?.messages) {
+          setLocalMessages(
+            data.chat.messages.map((m: Record<string, unknown>) => ({
+              id: m.id as string,
+              role: m.role as 'user' | 'assistant',
+              content: m.content as string,
+              timestamp: new Date(m.createdAt as string).toLocaleTimeString([], {
+                hour: '2-digit',
+                minute: '2-digit',
+              }),
+              tokens: m.tokens as number | undefined,
+              thoughtProcess: m.thoughtProcess as string | undefined,
+              fileActivity: m.fileActivity as FileActivity | undefined,
+              todos: m.todos as TodoItem[] | undefined,
+              citations: m.citations as { label: string; ref: string }[] | undefined,
+              attachments: m.attachments as Attachment[] | undefined,
+            }))
+          )
+        } else {
+          setLocalMessages([])
+        }
+      })
+      .catch(() => setLocalMessages([]))
+      .finally(() => setLoadingMessages(false))
+  }, [activeThread])
 
   /**
    * Select a file — stores it locally (with a preview URL) but does NOT upload yet.
@@ -77,12 +115,6 @@ export function ChatView({ activeThread }: ChatViewProps) {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
   }, [localMessages, typing])
 
-  // When the thread changes, reset local messages to the seed
-  React.useEffect(() => {
-    setLocalMessages(CHAT_MESSAGES)
-    setTyping(false)
-  }, [activeThread])
-
   const send = async () => {
     if (!input.trim() && attachments.length === 0) return
     const text = input
@@ -118,6 +150,20 @@ export function ChatView({ activeThread }: ChatViewProps) {
     }
     setLocalMessages((m) => [...m, userMsg])
     setTyping(true)
+
+    // Persist the user message to the database
+    if (activeThread) {
+      fetch(`/api/chats/${activeThread}/messages`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          role: 'user',
+          content: text,
+          tokens: userMsg.tokens,
+          attachments: uploadedAttachments,
+        }),
+      }).catch((e) => console.error('[save user msg] failed:', e))
+    }
 
     setTimeout(() => {
       // Pick a varied response — sometimes with file activity + todos
@@ -192,6 +238,23 @@ export function ChatView({ activeThread }: ChatViewProps) {
       const aiMsg = responses[Math.floor(Math.random() * responses.length)]
       setLocalMessages((m) => [...m, aiMsg])
       setTyping(false)
+
+      // Persist the AI message to the database
+      if (activeThread) {
+        fetch(`/api/chats/${activeThread}/messages`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            role: 'assistant',
+            content: aiMsg.content,
+            tokens: aiMsg.tokens,
+            thoughtProcess: aiMsg.thoughtProcess,
+            fileActivity: aiMsg.fileActivity,
+            todos: aiMsg.todos,
+            citations: aiMsg.citations,
+          }),
+        }).catch((e) => console.error('[save ai msg] failed:', e))
+      }
     }, 1600)
   }
 
@@ -228,7 +291,14 @@ export function ChatView({ activeThread }: ChatViewProps) {
     >
       {/* Chat content area — full width (header removed, model selector is now in Topbar) */}
       <div className="flex-1 overflow-y-auto">
-        {localMessages.length === 0 ? (
+        {loadingMessages ? (
+          <div className="grid h-full place-items-center">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-foreground" />
+              Loading chat…
+            </div>
+          </div>
+        ) : localMessages.length === 0 ? (
           <Greeting />
         ) : (
           <div className="mx-auto max-w-3xl px-6 py-8">

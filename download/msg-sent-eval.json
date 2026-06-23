@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "The chat contains a user message (\"Build me a landing page for a coffee shop\") and an AI response. The AI response includes a \"Thought Process\" section. There is no \"Todos\" or \"Wrote N files\" section.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782181095,
+  "id": "2026062310181197efefdcf5f64b08",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "2026062310181197efefdcf5f64b08",
+  "usage": {
+    "completion_tokens": 49,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1024,
+    "prompt_tokens_details": {
+      "cached_tokens": 5
+    },
+    "total_tokens": 1073
+  }
+}

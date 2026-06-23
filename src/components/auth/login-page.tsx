@@ -19,23 +19,38 @@ export function LoginPage({ onLogin, onBack }: LoginPageProps) {
   const [showPassword, setShowPassword] = React.useState(false)
   const [loading, setLoading] = React.useState(false)
 
-  const submit = (e: React.FormEvent) => {
+  const [error, setError] = React.useState<string | null>(null)
+
+  const submit = async (e: React.FormEvent) => {
     e.preventDefault()
+    setError(null)
     setLoading(true)
-    // Mock auth — in a real app this would call /api/auth/login or /api/auth/signup
-    setTimeout(() => {
-      setLoading(false)
+
+    const endpoint = mode === 'login' ? '/api/auth/login' : '/api/auth/signup'
+    const payload =
+      mode === 'login'
+        ? { email, password }
+        : { name, email, password }
+
+    try {
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      })
+      const data = await response.json()
+      if (!response.ok) {
+        throw new Error(data.error || 'Authentication failed')
+      }
       onLogin()
-    }, 800)
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Authentication failed')
+      setLoading(false)
+    }
   }
 
-  const socialLogin = (provider: 'google' | 'github') => {
-    setLoading(true)
-    // Mock OAuth — in a real app this would redirect to the provider
-    setTimeout(() => {
-      setLoading(false)
-      onLogin()
-    }, 800)
+  const socialLogin = (_provider: 'google' | 'github') => {
+    setError('Social login is not configured yet. Use email/password for now.')
   }
 
   return (
@@ -108,6 +123,11 @@ export function LoginPage({ onLogin, onBack }: LoginPageProps) {
 
         {/* Email/password form */}
         <form onSubmit={submit} className="space-y-3">
+          {error && (
+            <div className="rounded-lg border border-foreground/20 bg-foreground/5 px-3 py-2 text-xs text-foreground">
+              {error}
+            </div>
+          )}
           {mode === 'signup' && (
             <div>
               <label className="mb-1.5 block text-xs font-medium text-muted-foreground">Name</label>

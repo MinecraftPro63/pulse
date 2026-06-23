@@ -14,49 +14,73 @@ import { FAQ } from '@/components/marketing/faq'
 import { Footer } from '@/components/marketing/footer'
 import { Sidebar, Topbar } from '@/components/dashboard/sidebar'
 import { ChatView } from '@/components/dashboard/chat-view'
-import { SearchView } from '@/components/dashboard/search-view'
-import { GenerateView } from '@/components/dashboard/generate-view'
-import { ProjectsView } from '@/components/dashboard/projects-view'
+import { ChatBrowseView } from '@/components/dashboard/chat-browse-view'
 import { SettingsView } from '@/components/dashboard/settings-view'
 import { LoginPage } from '@/components/auth/login-page'
 
 type View = 'landing' | 'login' | 'dashboard'
-type DashboardPage = 'chat' | 'search' | 'generate' | 'projects' | 'settings'
+type DashboardPage = 'chat' | 'chat-browse' | 'settings'
 
 const PAGE_TITLES: Record<DashboardPage, string> = {
   chat: 'AI Chat',
-  search: 'Knowledge Search',
-  generate: 'Generate',
-  projects: 'Projects',
+  'chat-browse': 'Chats',
   settings: 'Settings',
 }
 
 export default function Home() {
   const [view, setView] = React.useState<View>('landing')
-  const [activePage, setActivePage] = React.useState<DashboardPage>('chat')
-  const [activeThread, setActiveThread] = React.useState<string>('t1')
+  const [activePage, setActivePage] = React.useState<DashboardPage>('chat-browse')
+  const [activeThread, setActiveThread] = React.useState<string>('')
   const [mobileSidebarOpen, setMobileSidebarOpen] = React.useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
   const [selectedModelId, setSelectedModelId] = React.useState('claude-opus-4-8')
+  const [chatBrowseRefreshKey, setChatBrowseRefreshKey] = React.useState(0)
 
   // Sync URL hash so the user can deep-link
   React.useEffect(() => {
     const hash = window.location.hash
     if (hash === '#app') {
-      setView('dashboard')
+      // Check if user is authenticated before showing dashboard
+      fetch('/api/auth/me')
+        .then((r) => r.json())
+        .then((data) => {
+          if (data.user) {
+            setView('dashboard')
+          } else {
+            setView('login')
+            window.history.replaceState(null, '', '#login')
+          }
+        })
+        .catch(() => setView('landing'))
     } else if (hash === '#login') {
       setView('login')
     }
   }, [])
 
   const launchApp = React.useCallback(() => {
-    setView('login')
-    window.history.replaceState(null, '', '#login')
+    // Check if already authenticated
+    fetch('/api/auth/me')
+      .then((r) => r.json())
+      .then((data) => {
+        if (data.user) {
+          setView('dashboard')
+          window.history.replaceState(null, '', '#app')
+        } else {
+          setView('login')
+          window.history.replaceState(null, '', '#login')
+        }
+      })
+      .catch(() => {
+        setView('login')
+        window.history.replaceState(null, '', '#login')
+      })
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
   }, [])
 
   const enterDashboard = React.useCallback(() => {
     setView('dashboard')
+    setActivePage('chat-browse')
+    setChatBrowseRefreshKey((k) => k + 1)
     window.history.replaceState(null, '', '#app')
     window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior })
   }, [])
@@ -68,7 +92,12 @@ export default function Home() {
   }, [])
 
   const handleNavigate = React.useCallback((id: string) => {
-    setActivePage(id as DashboardPage)
+    if (id === 'chat') {
+      // Clicking "Chat" in the workspace nav goes to the browse view
+      setActivePage('chat-browse')
+    } else {
+      setActivePage(id as DashboardPage)
+    }
   }, [])
 
   const handleThreadSelect = React.useCallback((threadId: string) => {
@@ -76,10 +105,23 @@ export default function Home() {
     setActivePage('chat')
   }, [])
 
-  const handleNewChat = React.useCallback(() => {
-    setActivePage('chat')
-    // Optionally reset to a fresh thread — for now just go to chat
-  }, [])
+  const handleNewChat = React.useCallback(async () => {
+    // Create a new chat in the DB, then open it
+    try {
+      const response = await fetch('/api/chats', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ title: 'New chat', model: selectedModelId }),
+      })
+      if (!response.ok) return
+      const data = await response.json()
+      setActiveThread(data.chat.id)
+      setActivePage('chat')
+      setChatBrowseRefreshKey((k) => k + 1)
+    } catch {
+      // ignore
+    }
+  }, [selectedModelId])
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -157,9 +199,16 @@ export default function Home() {
                     className="h-full"
                   >
                     {activePage === 'chat' && <ChatView activeThread={activeThread} />}
-                    {activePage === 'search' && <SearchView />}
-                    {activePage === 'generate' && <GenerateView />}
-                    {activePage === 'projects' && <ProjectsView />}
+                    {activePage === 'chat-browse' && (
+                      <ChatBrowseView
+                        onOpenChat={(chatId) => {
+                          setActiveThread(chatId)
+                          setActivePage('chat')
+                        }}
+                        onNewChat={handleNewChat}
+                        refreshKey={chatBrowseRefreshKey}
+                      />
+                    )}
                     {activePage === 'settings' && <SettingsView />}
                   </motion.div>
                 </AnimatePresence>

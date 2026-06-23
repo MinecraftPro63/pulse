@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "This is the **chat browse view** (the view showing a list of chats).  \n\nKey elements confirming this:  \n- The main area displays the title “Chats” and a “Search chats...” bar (for browsing/filtering chats).  \n- There’s a “New chat” button (both in the top-right and center of the main area).  \n- The left sidebar includes sections like “WORKSPACE,” “PINNED,” “RECENT,” and a “New chat” button, typical of a chat list interface.  \n- The center of the screen shows “No chats yet” (indicating an empty chat list, not a login page or active conversation).  \n\nIt is **not** the login page (no login fields) or the chat conversation view (no message history or input field for typing).",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782181003,
+  "id": "20260623101631227a036322684f29",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623101631227a036322684f29",
+  "usage": {
+    "completion_tokens": 168,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1025,
+    "prompt_tokens_details": {
+      "cached_tokens": 5
+    },
+    "total_tokens": 1193
+  }
+}
