@@ -1,58 +1,49 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/db'
+import { query, execute } from '@/lib/d1'
 import { getCurrentUser } from '@/lib/auth'
 
 export const runtime = 'nodejs'
 
-/**
- * GET /api/settings
- * Returns the user's API keys (masked) and system prompt.
- */
+interface SettingsRow {
+  claudeApiKey: string | null
+  openaiApiKey: string | null
+  geminiApiKey: string | null
+  systemPrompt: string | null
+  firstName: string | null
+  lastName: string | null
+  nickname: string | null
+  email: string
+}
+
 export async function GET() {
   const user = await getCurrentUser()
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const dbUser = await db.user.findUnique({
-    where: { id: user.id },
-    select: {
-      claudeApiKey: true,
-      openaiApiKey: true,
-      geminiApiKey: true,
-      systemPrompt: true,
-      firstName: true,
-      lastName: true,
-      nickname: true,
-      email: true,
-    },
-  })
-
-  if (!dbUser) {
+  const rows = await query<SettingsRow>(
+    `SELECT claudeApiKey, openaiApiKey, geminiApiKey, systemPrompt, firstName, lastName, nickname, email FROM "User" WHERE id = ?`,
+    [user.id]
+  )
+  if (rows.length === 0) {
     return NextResponse.json({ error: 'User not found' }, { status: 404 })
   }
 
+  const u = rows[0]
   return NextResponse.json({
     settings: {
-      // Mask API keys — show only whether they're set + last 4 chars
-      claudeApiKey: maskKey(dbUser.claudeApiKey),
-      openaiApiKey: maskKey(dbUser.openaiApiKey),
-      geminiApiKey: maskKey(dbUser.geminiApiKey),
-      systemPrompt: dbUser.systemPrompt ?? '',
-      firstName: dbUser.firstName ?? '',
-      lastName: dbUser.lastName ?? '',
-      nickname: dbUser.nickname ?? '',
-      email: dbUser.email,
+      claudeApiKey: maskKey(u.claudeApiKey),
+      openaiApiKey: maskKey(u.openaiApiKey),
+      geminiApiKey: maskKey(u.geminiApiKey),
+      systemPrompt: u.systemPrompt ?? '',
+      firstName: u.firstName ?? '',
+      lastName: u.lastName ?? '',
+      nickname: u.nickname ?? '',
+      email: u.email,
     },
   })
 }
 
-/**
- * PUT /api/settings
- * Updates the user's API keys and/or system prompt.
- * Body: { claudeApiKey?, openaiApiKey?, geminiApiKey?, systemPrompt? }
- * Pass empty string to clear a key. Pass null to skip updating it.
- */
 export async function PUT(request: NextRequest) {
   const user = await getCurrentUser()
   if (!user) {
@@ -61,37 +52,45 @@ export async function PUT(request: NextRequest) {
 
   try {
     const body = await request.json()
-    const data: Record<string, string | null> = {}
+    const updates: string[] = []
+    const values: (string | null)[] = []
 
-    // Only update fields that are explicitly provided (not null)
-    // Empty string clears the key; a non-empty string sets it
     if (body.claudeApiKey !== undefined && body.claudeApiKey !== null) {
-      data.claudeApiKey = body.claudeApiKey || null
+      updates.push('claudeApiKey = ?')
+      values.push(body.claudeApiKey || null)
     }
     if (body.openaiApiKey !== undefined && body.openaiApiKey !== null) {
-      data.openaiApiKey = body.openaiApiKey || null
+      updates.push('openaiApiKey = ?')
+      values.push(body.openaiApiKey || null)
     }
     if (body.geminiApiKey !== undefined && body.geminiApiKey !== null) {
-      data.geminiApiKey = body.geminiApiKey || null
+      updates.push('geminiApiKey = ?')
+      values.push(body.geminiApiKey || null)
     }
     if (body.systemPrompt !== undefined && body.systemPrompt !== null) {
-      data.systemPrompt = body.systemPrompt || null
+      updates.push('systemPrompt = ?')
+      values.push(body.systemPrompt || null)
     }
-    // Profile fields
     if (body.firstName !== undefined) {
-      data.firstName = body.firstName || null
+      updates.push('firstName = ?')
+      values.push(body.firstName || null)
     }
     if (body.lastName !== undefined) {
-      data.lastName = body.lastName || null
+      updates.push('lastName = ?')
+      values.push(body.lastName || null)
     }
     if (body.nickname !== undefined) {
-      data.nickname = body.nickname || null
+      updates.push('nickname = ?')
+      values.push(body.nickname || null)
     }
 
-    await db.user.update({
-      where: { id: user.id },
-      data,
-    })
+    updates.push('updatedAt = ?')
+    values.push(new Date().toISOString())
+
+    if (updates.length > 1) {
+      values.push(user.id)
+      await execute(`UPDATE "User" SET ${updates.join(', ')} WHERE id = ?`, values)
+    }
 
     return NextResponse.json({ success: true })
   } catch (error) {

@@ -1,4 +1,4 @@
-import { db } from '@/lib/db'
+import { query, execute, generateId } from '@/lib/d1'
 import bcrypt from 'bcryptjs'
 import { cookies } from 'next/headers'
 import crypto from 'crypto'
@@ -13,6 +13,22 @@ export interface AuthUser {
   lastName: string | null
   nickname: string | null
   avatarUrl: string | null
+}
+
+interface UserRow {
+  id: string
+  email: string
+  firstName: string | null
+  lastName: string | null
+  nickname: string | null
+  avatarUrl: string | null
+  passwordHash: string
+  claudeApiKey: string | null
+  openaiApiKey: string | null
+  geminiApiKey: string | null
+  systemPrompt: string | null
+  createdAt: string
+  updatedAt: string
 }
 
 /**
@@ -31,15 +47,16 @@ export async function verifyPassword(password: string, hash: string): Promise<bo
 
 /**
  * Create a new session for a user and set the cookie.
- * Must be called from a Server Action or Route Handler (uses next/headers).
  */
 export async function createSession(userId: string): Promise<void> {
   const token = crypto.randomBytes(32).toString('hex')
-  const expiresAt = new Date(Date.now() + SESSION_DURATION_MS)
+  const now = new Date()
+  const expiresAt = new Date(now.getTime() + SESSION_DURATION_MS)
 
-  await db.session.create({
-    data: { token, userId, expiresAt },
-  })
+  await execute(
+    `INSERT INTO "Session" (id, token, userId, createdAt, expiresAt) VALUES (?, ?, ?, ?, ?)`,
+    [generateId(), token, userId, now.toISOString(), expiresAt.toISOString()]
+  )
 
   const cookieStore = await cookies()
   cookieStore.set(SESSION_COOKIE, token, {
@@ -53,7 +70,6 @@ export async function createSession(userId: string): Promise<void> {
 
 /**
  * Get the current authenticated user from the session cookie.
- * Returns null if not authenticated.
  */
 export async function getCurrentUser(): Promise<AuthUser | null> {
   try {
@@ -61,25 +77,32 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     const token = cookieStore.get(SESSION_COOKIE)?.value
     if (!token) return null
 
-    const session = await db.session.findUnique({
-      where: { token },
-      include: { user: true },
-    })
-    if (!session) return null
+    const sessions = await query<{ token: string; userId: string; expiresAt: string }>(
+      `SELECT token, userId, expiresAt FROM "Session" WHERE token = ?`,
+      [token]
+    )
+    if (sessions.length === 0) return null
 
-    // Check expiry
-    if (session.expiresAt < new Date()) {
-      await db.session.delete({ where: { id: session.id } })
+    const session = sessions[0]
+    if (new Date(session.expiresAt) < new Date()) {
+      await execute(`DELETE FROM "Session" WHERE token = ?`, [token])
       return null
     }
 
+    const users = await query<UserRow>(
+      `SELECT * FROM "User" WHERE id = ?`,
+      [session.userId]
+    )
+    if (users.length === 0) return null
+
+    const user = users[0]
     return {
-      id: session.user.id,
-      email: session.user.email,
-      firstName: session.user.firstName,
-      lastName: session.user.lastName,
-      nickname: session.user.nickname,
-      avatarUrl: session.user.avatarUrl,
+      id: user.id,
+      email: user.email,
+      firstName: user.firstName,
+      lastName: user.lastName,
+      nickname: user.nickname,
+      avatarUrl: user.avatarUrl,
     }
   } catch {
     return null
@@ -94,10 +117,18 @@ export async function destroySession(): Promise<void> {
   const token = cookieStore.get(SESSION_COOKIE)?.value
   if (token) {
     try {
-      await db.session.deleteMany({ where: { token } })
+      await execute(`DELETE FROM "Session" WHERE token = ?`, [token])
     } catch {
       // ignore
     }
   }
   cookieStore.delete(SESSION_COOKIE)
+}
+
+/**
+ * Get the full user record (including API keys) — for settings.
+ */
+export async function getFullUser(userId: string): Promise<UserRow | null> {
+  const users = await query<UserRow>(`SELECT * FROM "User" WHERE id = ?`, [userId])
+  return users[0] ?? null
 }

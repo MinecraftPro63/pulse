@@ -1,55 +1,63 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/db'
+import { query, execute, generateId } from '@/lib/d1'
 import { getCurrentUser } from '@/lib/auth'
 
 export const runtime = 'nodejs'
 
-/**
- * GET /api/chats
- * List all chats for the current user, most recent first.
- */
+interface ChatRow {
+  id: string
+  title: string
+  model: string
+  pinned: number
+  createdAt: string
+  updatedAt: string
+}
+
+interface LastMessageRow {
+  content: string
+  role: string
+  createdAt: string
+}
+
 export async function GET() {
   const user = await getCurrentUser()
   if (!user) {
     return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
   }
 
-  const chats = await db.chat.findMany({
-    where: { userId: user.id },
-    orderBy: { updatedAt: 'desc' },
-    include: {
-      messages: {
-        orderBy: { createdAt: 'desc' },
-        take: 1,
-        select: { content: true, createdAt: true, role: true },
-      },
-    },
-  })
+  const chats = await query<ChatRow>(
+    `SELECT id, title, model, pinned, createdAt, updatedAt FROM "Chat" WHERE userId = ? ORDER BY updatedAt DESC`,
+    [user.id]
+  )
 
-  return NextResponse.json({
-    chats: chats.map((c) => ({
-      id: c.id,
-      title: c.title,
-      model: c.model,
-      pinned: c.pinned,
-      updatedAt: c.updatedAt.toISOString(),
-      createdAt: c.createdAt.toISOString(),
-      lastMessage: c.messages[0]
-        ? {
-            content: c.messages[0].content.slice(0, 120),
-            role: c.messages[0].role,
-            createdAt: c.messages[0].createdAt.toISOString(),
-          }
-        : null,
-    })),
-  })
+  // Fetch last message for each chat
+  const chatsWithMessages = await Promise.all(
+    chats.map(async (c) => {
+      const lastMessages = await query<LastMessageRow>(
+        `SELECT content, role, createdAt FROM "Message" WHERE chatId = ? ORDER BY createdAt DESC LIMIT 1`,
+        [c.id]
+      )
+      return {
+        id: c.id,
+        title: c.title,
+        model: c.model,
+        pinned: Boolean(c.pinned),
+        updatedAt: c.updatedAt,
+        createdAt: c.createdAt,
+        lastMessage: lastMessages[0]
+          ? {
+              content: lastMessages[0].content.slice(0, 120),
+              role: lastMessages[0].role,
+              createdAt: lastMessages[0].createdAt,
+            }
+          : null,
+      }
+    })
+  )
+
+  return NextResponse.json({ chats: chatsWithMessages })
 }
 
-/**
- * POST /api/chats
- * Create a new chat.
- * Body: { title?, model? }
- */
 export async function POST(request: NextRequest) {
   const user = await getCurrentUser()
   if (!user) {
@@ -58,21 +66,20 @@ export async function POST(request: NextRequest) {
 
   try {
     const { title, model } = await request.json()
-    const chat = await db.chat.create({
-      data: {
-        title: title || 'New chat',
-        model: model || 'claude-opus-4-8',
-        userId: user.id,
-      },
-    })
+    const id = generateId()
+    const now = new Date().toISOString()
+    await execute(
+      `INSERT INTO "Chat" (id, title, userId, model, pinned, createdAt, updatedAt) VALUES (?, ?, ?, ?, 0, ?, ?)`,
+      [id, title || 'New chat', user.id, model || 'claude-opus-4-8', now, now]
+    )
     return NextResponse.json({
       chat: {
-        id: chat.id,
-        title: chat.title,
-        model: chat.model,
-        pinned: chat.pinned,
-        createdAt: chat.createdAt.toISOString(),
-        updatedAt: chat.updatedAt.toISOString(),
+        id,
+        title: title || 'New chat',
+        model: model || 'claude-opus-4-8',
+        pinned: false,
+        createdAt: now,
+        updatedAt: now,
       },
     })
   } catch (error) {

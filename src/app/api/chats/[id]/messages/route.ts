@@ -1,13 +1,22 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { db } from '@/lib/db'
+import { query, execute, generateId } from '@/lib/d1'
 import { getCurrentUser } from '@/lib/auth'
 
 export const runtime = 'nodejs'
 
-/**
- * GET /api/chats/[id]/messages
- * List messages in a chat.
- */
+interface MessageRow {
+  id: string
+  role: string
+  content: string
+  tokens: number | null
+  attachments: string | null
+  thoughtProcess: string | null
+  fileActivity: string | null
+  todos: string | null
+  citations: string | null
+  createdAt: string
+}
+
 export async function GET(
   _request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -18,15 +27,18 @@ export async function GET(
   }
 
   const { id } = await params
-  const chat = await db.chat.findFirst({ where: { id, userId: user.id } })
-  if (!chat) {
+  const chats = await query<{ id: string }>(
+    `SELECT id FROM "Chat" WHERE id = ? AND userId = ?`,
+    [id, user.id]
+  )
+  if (chats.length === 0) {
     return NextResponse.json({ error: 'Chat not found' }, { status: 404 })
   }
 
-  const messages = await db.message.findMany({
-    where: { chatId: id },
-    orderBy: { createdAt: 'asc' },
-  })
+  const messages = await query<MessageRow>(
+    `SELECT id, role, content, tokens, attachments, thoughtProcess, fileActivity, todos, citations, createdAt FROM "Message" WHERE chatId = ? ORDER BY createdAt ASC`,
+    [id]
+  )
 
   return NextResponse.json({
     messages: messages.map((m) => ({
@@ -34,21 +46,16 @@ export async function GET(
       role: m.role,
       content: m.content,
       tokens: m.tokens,
-      thoughtProcess: m.thoughtProcess,
+      thoughtProcess: m.thoughtProcess ?? undefined,
       fileActivity: m.fileActivity ? JSON.parse(m.fileActivity) : undefined,
       todos: m.todos ? JSON.parse(m.todos) : undefined,
       citations: m.citations ? JSON.parse(m.citations) : undefined,
       attachments: m.attachments ? JSON.parse(m.attachments) : undefined,
-      createdAt: m.createdAt.toISOString(),
+      createdAt: m.createdAt,
     })),
   })
 }
 
-/**
- * POST /api/chats/[id]/messages
- * Add a message to a chat.
- * Body: { role, content, tokens?, attachments?, thoughtProcess?, fileActivity?, todos?, citations? }
- */
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
@@ -59,8 +66,11 @@ export async function POST(
   }
 
   const { id } = await params
-  const chat = await db.chat.findFirst({ where: { id, userId: user.id } })
-  if (!chat) {
+  const chats = await query<{ id: string }>(
+    `SELECT id FROM "Chat" WHERE id = ? AND userId = ?`,
+    [id, user.id]
+  )
+  if (chats.length === 0) {
     return NextResponse.json({ error: 'Chat not found' }, { status: 404 })
   }
 
@@ -80,30 +90,29 @@ export async function POST(
     return NextResponse.json({ error: 'role and content are required' }, { status: 400 })
   }
 
-  const message = await db.message.create({
-    data: {
-      chatId: id,
+  const msgId = generateId()
+  const now = new Date().toISOString()
+  await execute(
+    `INSERT INTO "Message" (id, chatId, role, content, tokens, attachments, thoughtProcess, fileActivity, todos, citations, createdAt) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+    [
+      msgId,
+      id,
       role,
       content,
-      tokens: tokens ?? null,
-      attachments: attachments ? JSON.stringify(attachments) : null,
-      thoughtProcess: thoughtProcess ?? null,
-      fileActivity: fileActivity ? JSON.stringify(fileActivity) : null,
-      todos: todos ? JSON.stringify(todos) : null,
-      citations: citations ? JSON.stringify(citations) : null,
-    },
-  })
+      tokens ?? null,
+      attachments ? JSON.stringify(attachments) : null,
+      thoughtProcess ?? null,
+      fileActivity ? JSON.stringify(fileActivity) : null,
+      todos ? JSON.stringify(todos) : null,
+      citations ? JSON.stringify(citations) : null,
+      now,
+    ]
+  )
 
   // Touch the chat's updatedAt
-  await db.chat.update({ where: { id }, data: { updatedAt: new Date() } })
+  await execute(`UPDATE "Chat" SET updatedAt = ? WHERE id = ?`, [now, id])
 
   return NextResponse.json({
-    message: {
-      id: message.id,
-      role: message.role,
-      content: message.content,
-      tokens: message.tokens,
-      createdAt: message.createdAt.toISOString(),
-    },
+    message: { id: msgId, role, content, tokens: tokens ?? null, createdAt: now },
   })
 }
