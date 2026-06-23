@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) Yes, there is a Todos section at the TOP (above the AI message text) inside a dark rounded card.  \n2) Yes, completed todos are shown with white checkmarks (e.g., \"Draft hero copy\" and \"Scaffold Next.js page\" have checkmarks).  \n3) Yes, the AI message text is in the middle as plain text.  \n4) Yes, the 'Wrote N files' section is BELOW the message text.  \n5) No, there is no 'Thought Process' section anywhere.  \n\nOrder from top to bottom:  \n- Todos section (dark rounded card) → AI message text → 'Wrote N files' section → 'Sources' section.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782179947,
+  "id": "20260623095903fff713cb9e9c4350",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623095903fff713cb9e9c4350",
+  "usage": {
+    "completion_tokens": 147,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1084,
+    "prompt_tokens_details": {
+      "cached_tokens": 7
+    },
+    "total_tokens": 1231
+  }
+}

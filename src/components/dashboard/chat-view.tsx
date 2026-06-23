@@ -238,6 +238,7 @@ export function ChatView({ activeThread }: ChatViewProps) {
                 message={msg}
                 isLast={i === localMessages.length - 1}
                 onSelectFile={setSelectedFile}
+                onImageClick={setLightboxUrl}
               />
             ))}
             {typing && <TypingIndicator />}
@@ -394,19 +395,18 @@ export function ChatView({ activeThread }: ChatViewProps) {
         )}
       </AnimatePresence>
 
-      {/* Uploading overlay */}
+      {/* Uploading indicator — small inline pill at top of chat, doesn't block */}
       <AnimatePresence>
         {uploading && (
           <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="absolute inset-0 z-50 flex items-center justify-center bg-background/60 backdrop-blur-sm"
+            initial={{ opacity: 0, y: -10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.2 }}
+            className="pointer-events-none absolute right-4 top-4 z-40 flex items-center gap-2 rounded-full bg-card/80 px-3 py-1.5 text-[11px] text-muted-foreground shadow-lg backdrop-blur-sm"
           >
-            <div className="flex items-center gap-3 rounded-xl bg-card px-5 py-3 shadow-lg">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-foreground" />
-              <span className="text-sm font-medium">Uploading to R2…</span>
-            </div>
+            <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-foreground" />
+            <span>Uploading to R2…</span>
           </motion.div>
         )}
       </AnimatePresence>
@@ -546,10 +546,12 @@ function MessageBubble({
   message,
   isLast,
   onSelectFile,
+  onImageClick,
 }: {
   message: ChatMessage
   isLast: boolean
   onSelectFile: (file: ActivityFile) => void
+  onImageClick: (url: string) => void
 }) {
   const isUser = message.role === 'user'
 
@@ -574,7 +576,7 @@ function MessageBubble({
                   return (
                     <button
                       key={i}
-                      onClick={() => setLightboxUrl(att.publicUrl!)}
+                      onClick={() => onImageClick(att.publicUrl!)}
                       className="group relative overflow-hidden rounded-lg border border-border/40 bg-background/60 transition-all hover:border-foreground/30"
                       title={`Click to view ${att.name}`}
                     >
@@ -614,6 +616,7 @@ function MessageBubble({
   }
 
   // AI message: no avatar, no name, no box — plain text on background, left-aligned
+  // Structure (top to bottom): Thought Process → Todos → text → File activity → Sources
   return (
     <motion.div
       initial={{ opacity: 0, y: 10 }}
@@ -621,22 +624,23 @@ function MessageBubble({
       transition={{ duration: 0.3 }}
       className="mb-8"
     >
-      {/* Thought Process — collapsible, shown before content */}
+      {/* Thought Process — collapsible, at top */}
       {message.thoughtProcess && (
         <ThoughtProcessRow thought={message.thoughtProcess} />
       )}
 
+      {/* Todos — above the message text */}
+      {message.todos && <TodosRow todos={message.todos} />}
+
+      {/* AI message text — plain, no box */}
       <div className="max-w-[90%] text-sm leading-relaxed text-foreground/95">
         {renderContent(message.content)}
       </div>
 
-      {/* File activity row */}
+      {/* File activity — below the message text */}
       {message.fileActivity && (
         <FileActivityRow activity={message.fileActivity} onSelectFile={onSelectFile} />
       )}
-
-      {/* Todos row */}
-      {message.todos && <TodosRow todos={message.todos} />}
 
       {/* Citations — clickable links */}
       {message.citations && message.citations.length > 0 && (
@@ -893,63 +897,68 @@ function TodosRow({ todos }: { todos: TodoItem[] }) {
   }
 
   return (
-    <div className="mt-3">
-      <button
-        onClick={() => setExpanded(!expanded)}
-        className="group flex items-center gap-2 rounded-md py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <ListTodo className="h-3.5 w-3.5 text-foreground/80" />
-        <span className="font-medium">Todos</span>
-        <span className="rounded-full bg-accent px-1.5 py-0.5 text-[9px] font-semibold text-foreground/70">
-          {doneCount}/{items.length}
-        </span>
-        <ChevronDown
-          className={cn(
-            'h-3 w-3 transition-transform',
-            expanded ? 'rotate-0' : '-rotate-90'
-          )}
-        />
-      </button>
+    <div className="mb-3">
+      {/* Card container — dark rounded box like the reference */}
+      <div className="overflow-hidden rounded-xl border border-border/60 bg-card/40">
+        {/* Header — clickable to collapse */}
+        <button
+          onClick={() => setExpanded(!expanded)}
+          className="group flex w-full items-center gap-2 px-3 py-2 text-xs text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <ListTodo className="h-3.5 w-3.5 text-foreground/80" />
+          <span className="font-medium">Todos</span>
+          <span className="rounded-full bg-accent px-1.5 py-0.5 text-[9px] font-semibold text-foreground/70">
+            {doneCount}/{items.length}
+          </span>
+          <ChevronDown
+            className={cn(
+              'ml-auto h-3 w-3 transition-transform',
+              expanded ? 'rotate-0' : '-rotate-90'
+            )}
+          />
+        </button>
 
-      <AnimatePresence initial={false}>
-        {expanded && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: 'auto', opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
-            className="overflow-hidden"
-          >
-            <div className="ml-5 mt-1 space-y-0.5 border-l border-border/60 pl-4">
-              {items.map((todo) => (
-                <button
-                  key={todo.id}
-                  onClick={(e) => {
-                    e.stopPropagation()
-                    toggle(todo.id)
-                  }}
-                  className="flex w-full items-center gap-2 py-1 text-left text-[12px] transition-colors hover:text-foreground"
-                >
-                  {todo.done ? (
-                    <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-foreground/80" />
-                  ) : (
-                    <Circle className="h-3.5 w-3.5 shrink-0 text-muted-foreground/50" />
-                  )}
-                  <span
-                    className={cn(
-                      todo.done
-                        ? 'text-muted-foreground line-through'
-                        : 'text-foreground/85'
-                    )}
+        {/* Items list */}
+        <AnimatePresence initial={false}>
+          {expanded && (
+            <motion.div
+              initial={{ height: 0, opacity: 0 }}
+              animate={{ height: 'auto', opacity: 1 }}
+              exit={{ height: 0, opacity: 0 }}
+              transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+              className="overflow-hidden"
+            >
+              <div className="space-y-0.5 px-3 pb-2">
+                {items.map((todo) => (
+                  <button
+                    key={todo.id}
+                    onClick={(e) => {
+                      e.stopPropagation()
+                      toggle(todo.id)
+                    }}
+                    className="flex w-full items-center gap-2 py-1 text-left text-[12px] transition-colors hover:text-foreground"
                   >
-                    {todo.text}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
+                    {todo.done ? (
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-foreground" />
+                    ) : (
+                      <Circle className="h-3.5 w-3.5 shrink-0 text-muted-foreground/40" />
+                    )}
+                    <span
+                      className={cn(
+                        todo.done
+                          ? 'text-muted-foreground line-through'
+                          : 'text-foreground/85'
+                      )}
+                    >
+                      {todo.text}
+                    </span>
+                  </button>
+                ))}
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </div>
     </div>
   )
 }
