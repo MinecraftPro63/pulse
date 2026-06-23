@@ -509,6 +509,8 @@ export interface ChatMessage {
   content: string
   timestamp: string
   tokens?: number
+  inputTokens?: number
+  outputTokens?: number
   citations?: { label: string; ref: string }[]
   fileActivity?: FileActivity
   todos?: TodoItem[]

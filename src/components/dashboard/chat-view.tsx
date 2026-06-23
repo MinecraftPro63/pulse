@@ -258,13 +258,19 @@ export function ChatView({ activeThread, selectedModelId, onChatCreated }: ChatV
       clearInterval(progressInterval)
       setProgressSteps([])
 
+      // Parse code blocks from the AI response → create file activity entries
+      const fileActivity = parseCodeBlocks(aiData.content)
+
       const aiMsg: ChatMessage = {
         id: `a-${Date.now()}`,
         role: 'assistant',
         content: aiData.content,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         tokens: aiData.tokens,
+        inputTokens: aiData.inputTokens,
+        outputTokens: aiData.outputTokens,
         thoughtProcess: progressSteps.map((s) => s.text).join('\n'),
+        fileActivity: fileActivity ?? undefined,
       }
       setLocalMessages((m) => [...m, aiMsg])
       setTyping(false)
@@ -280,6 +286,7 @@ export function ChatView({ activeThread, selectedModelId, onChatCreated }: ChatV
             content: aiMsg.content,
             tokens: aiMsg.tokens,
             thoughtProcess: aiMsg.thoughtProcess,
+            fileActivity: aiMsg.fileActivity,
           }),
         }).catch((e) => console.error('[save ai msg] failed:', e))
       }
@@ -858,10 +865,101 @@ function MessageMeta({ message, align }: { message: ChatMessage; align: 'left' |
       )}
     >
       {typeof message.tokens === 'number' && (
-        <span>{message.tokens} tokens</span>
+        <>
+          {typeof message.inputTokens === 'number' && typeof message.outputTokens === 'number' ? (
+            <>
+              <span>{message.inputTokens} in</span>
+              <span className="text-border">·</span>
+              <span>{message.outputTokens} out</span>
+              <span className="text-border">·</span>
+              <span>{message.tokens} total</span>
+            </>
+          ) : (
+            <span>{message.tokens} tokens</span>
+          )}
+        </>
       )}
     </div>
   )
+}
+
+/**
+ * Parse markdown code blocks from AI response → create file activity entries.
+ * Detects ```language\n...code...\n``` blocks and extracts them as files.
+ * Tries to guess the filename from context (e.g. "title" tag in HTML, file path in comments).
+ */
+function parseCodeBlocks(content: string): FileActivity | undefined {
+  const codeBlockRegex = /```(\w+)?\n([\s\S]*?)```/g
+  const files: ActivityFile[] = []
+  let match
+  let fileIndex = 0
+
+  while ((match = codeBlockRegex.exec(content)) !== null) {
+    const language = match[1] || 'text'
+    const code = match[2].trim()
+    if (!code || code.length < 10) continue // skip tiny blocks
+
+    // Try to guess a filename
+    let filename = `snippet-${fileIndex + 1}.${getExtensionForLanguage(language)}`
+
+    // Check for HTML <title> tag
+    if (language === 'html') {
+      const titleMatch = code.match(/<title>(.*?)<\/title>/i)
+      if (titleMatch) {
+        const slug = titleMatch[1].trim().toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+        if (slug) filename = `${slug}.html`
+      }
+    }
+
+    // Check for file path comments at the top
+    const firstLine = code.split('\n')[0]
+    if (firstLine.includes('//') || firstLine.includes('#')) {
+      const pathMatch = firstLine.match(/[\w/-]+\.\w+/)
+      if (pathMatch) filename = pathMatch[0]
+    }
+
+    // Check for <!-- filename: xxx --> comments
+    const commentMatch = code.match(/<!--\s*(?:file(?:name)?:\s*)?([\w/.-]+\.\w+)\s*-->/i)
+    if (commentMatch) filename = commentMatch[1]
+
+    files.push({
+      name: filename,
+      action: 'create',
+      language,
+      code,
+      preview: language === 'html' ? code : undefined,
+    })
+    fileIndex++
+  }
+
+  if (files.length === 0) return undefined
+  return { files }
+}
+
+function getExtensionForLanguage(lang: string): string {
+  const map: Record<string, string> = {
+    html: 'html',
+    htm: 'html',
+    css: 'css',
+    js: 'js',
+    javascript: 'js',
+    jsx: 'jsx',
+    ts: 'ts',
+    typescript: 'ts',
+    tsx: 'tsx',
+    json: 'json',
+    python: 'py',
+    py: 'py',
+    bash: 'sh',
+    sh: 'sh',
+    sql: 'sql',
+    md: 'md',
+    markdown: 'md',
+    xml: 'xml',
+    yaml: 'yml',
+    yml: 'yml',
+  }
+  return map[lang.toLowerCase()] || 'txt'
 }
 
 /** Collapsible "🧠 Thought Process" row — shown before AI content */
@@ -986,10 +1084,23 @@ function FileRow({
   const Icon = config.icon
   const clickable = Boolean(file.code || file.preview)
 
+  const downloadFile = (e: React.MouseEvent) => {
+    e.stopPropagation()
+    if (!file.code) return
+    const blob = new Blob([file.code], { type: 'text/plain' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = file.name
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }
+
   return (
-    <button
+    <div
       onClick={() => clickable && onSelect(file)}
-      disabled={!clickable}
       className={cn(
         'flex w-full items-center gap-2 rounded-md py-0.5 pr-2 text-left text-[12px] transition-colors',
         clickable && 'hover:bg-accent cursor-pointer'
@@ -1010,12 +1121,23 @@ function FileRow({
           )}
         </span>
       )}
+      {/* Download button */}
+      {file.code && (
+        <button
+          onClick={downloadFile}
+          className="shrink-0 rounded border border-border/40 px-1.5 py-0.5 text-[9px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
+          title={`Download ${file.name}`}
+          aria-label="Download file"
+        >
+          Download
+        </button>
+      )}
       {clickable && (
         <span className="shrink-0 text-[10px] text-muted-foreground/60 transition-colors group-hover:text-foreground">
           →
         </span>
       )}
-    </button>
+    </div>
   )
 }
 

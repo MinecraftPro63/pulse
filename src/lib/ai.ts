@@ -8,6 +8,8 @@ export interface ChatMessageForAI {
 export interface AIResponse {
   content: string
   tokens: number
+  inputTokens: number
+  outputTokens: number
 }
 
 /**
@@ -119,9 +121,11 @@ async function callZai(messages: ChatMessageForAI[]): Promise<AIResponse> {
   })
 
   const content = response.choices?.[0]?.message?.content || ''
-  const tokens = response.usage?.total_tokens || Math.ceil(content.length / 4)
+  const inputTokens = response.usage?.prompt_tokens || 0
+  const outputTokens = response.usage?.completion_tokens || Math.ceil(content.length / 4)
+  const tokens = inputTokens + outputTokens
 
-  return { content, tokens }
+  return { content, tokens, inputTokens, outputTokens }
 }
 
 /**
@@ -182,9 +186,11 @@ async function callGemini(
 
   const data = await response.json()
   const content = data?.candidates?.[0]?.content?.parts?.map((p: { text: string }) => p.text).join('') || ''
-  const tokens = data?.usageMetadata?.totalTokenCount || Math.ceil(content.length / 4)
+  const inputTokens = data?.usageMetadata?.promptTokenCount || 0
+  const outputTokens = data?.usageMetadata?.candidatesTokenCount || Math.ceil(content.length / 4)
+  const tokens = inputTokens + outputTokens
 
-  return { content, tokens }
+  return { content, tokens, inputTokens, outputTokens }
 }
 
 /**
@@ -234,9 +240,11 @@ async function callClaude(
 
   const data = await response.json()
   const content = data?.content?.map((c: { text: string }) => c.text).join('') || ''
-  const tokens = data?.usage?.input_tokens + (data?.usage?.output_tokens || 0) || Math.ceil(content.length / 4)
+  const inputTokens = data?.usage?.input_tokens || 0
+  const outputTokens = data?.usage?.output_tokens || Math.ceil(content.length / 4)
+  const tokens = inputTokens + outputTokens
 
-  return { content, tokens }
+  return { content, tokens, inputTokens, outputTokens }
 }
 
 /**
@@ -277,7 +285,9 @@ async function callOpenAI(
 
   const data = await response.json()
   const content = data?.choices?.[0]?.message?.content || ''
-  const tokens = data?.usage?.total_tokens || Math.ceil(content.length / 4)
+  const inputTokens = data?.usage?.prompt_tokens || 0
+  const outputTokens = data?.usage?.completion_tokens || Math.ceil(content.length / 4)
+  const tokens = inputTokens + outputTokens
 
-  return { content, tokens }
+  return { content, tokens, inputTokens, outputTokens }
 }

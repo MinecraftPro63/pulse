@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) **File Card/Attachment with Download Button**: Yes, there is a single file card/attachment displayed with a download button.  \n\n2) **File Card Appearance**:  \n   - The card has a dark gray (near-black) background with a subtle border, creating a distinct container.  \n   - On the **left side**, there is a small, rounded rectangular icon (≈ 40x40px) with a dark gray background and a light gray “</>” code symbol (indicating a code file).  \n   - To the right of the icon, the **filename** “Auraai landing” is displayed in a bold, white font (≈ 18px). Below the filename, a smaller, lighter gray text reads “Code · HTML” (≈ 14px), specifying the file type.  \n   - The card is horizontally aligned, with the icon, text, and download button all positioned in a single row.  \n\n3) **Code/Content Visibility**: The card indicates the content is code (via the “</>” icon and “Code · HTML” label), but the actual code content is **not visible** in the card—only the file metadata (name, type) is shown.  \n\n4) **Download Button Styling**:  \n   - The download button is a rounded rectangular element (≈ 100x40px) with a dark gray background (matching the card’s border) and a white “Download” text (≈ 16px, bold).  \n   - It has a subtle border (matching the card’s border) and is positioned on the **far right** of the card, aligned vertically with the filename.  \n\n5) **Content Preview**: There is **no preview of the content** (e.g., code snippets, rendered output) visible in the card—only the file’s name, type, and a download option are displayed.  \n\n**Layout Summary**: The card is a horizontal container with three key elements: a code icon (left), file metadata (center-left), and a download button (right). The design is minimal, with high contrast (white text on dark background) for readability, and all elements are evenly spaced within the card’s boundaries.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782194857,
+  "id": "20260623140726733ddd7734ea4456",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623140726733ddd7734ea4456",
+  "usage": {
+    "completion_tokens": 457,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 487,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 944
+  }
+}
