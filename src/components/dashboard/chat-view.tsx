@@ -2,48 +2,19 @@
 
 import * as React from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Pin, Paperclip, Send, Sparkles, Globe, FileUp, Code2, ChevronDown, Zap, FileText, FilePlus, FileEdit, FileX, Check, ListTodo, CheckCircle2, Circle } from 'lucide-react'
-import { CHAT_THREADS, CHAT_MESSAGES, type ChatMessage, type TodoItem, type ActivityFile } from '@/lib/constants'
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-  DropdownMenuSeparator,
-  DropdownMenuLabel,
-} from '@/components/ui/dropdown-menu'
+import { Paperclip, Send, Sparkles, Globe, FileUp, Code2, ChevronDown, Zap, FileText, FilePlus, FileEdit, FileX, Check, ListTodo, CheckCircle2, Circle, Brain, ExternalLink } from 'lucide-react'
+import { CHAT_MESSAGES, type ChatMessage, type TodoItem, type ActivityFile } from '@/lib/constants'
 import { CodePreviewPanel } from '@/components/dashboard/code-preview-panel'
 import { cn } from '@/lib/utils'
-
-interface ModelOption {
-  id: string
-  name: string
-  vendor: 'Claude' | 'ChatGPT' | 'Other'
-  description: string
-}
-
-const MODELS: ModelOption[] = [
-  { id: 'claude-opus-4-8', name: 'Claude Opus 4.8', vendor: 'Claude', description: 'Most capable. Best for complex reasoning.' },
-  { id: 'claude-opus-4-7', name: 'Claude Opus 4.7', vendor: 'Claude', description: 'Previous Opus. Strong, stable, cheaper.' },
-  { id: 'claude-sonnet-4-6', name: 'Claude Sonnet 4.6', vendor: 'Claude', description: 'Balanced speed and intelligence.' },
-  { id: 'chatgpt-5-5', name: 'ChatGPT 5.5', vendor: 'ChatGPT', description: 'Latest OpenAI frontier model.' },
-  { id: 'chatgpt-5', name: 'ChatGPT 5', vendor: 'ChatGPT', description: 'Previous generation. Reliable.' },
-  { id: 'gemini-3-pro', name: 'Gemini 3 Pro', vendor: 'Other', description: 'Google. Long context, multimodal.' },
-  { id: 'llama-4-405b', name: 'Llama 4 405B', vendor: 'Other', description: 'Open-source. Self-hostable.' },
-  { id: 'mistral-large-3', name: 'Mistral Large 3', vendor: 'Other', description: 'European. Strong code generation.' },
-]
 
 interface ChatViewProps {
   activeThread: string
 }
 
 export function ChatView({ activeThread }: ChatViewProps) {
-  const activeThreadData = CHAT_THREADS.find((t) => t.id === activeThread) ?? CHAT_THREADS[0]
-
   const [input, setInput] = React.useState('')
   const [typing, setTyping] = React.useState(false)
   const [localMessages, setLocalMessages] = React.useState<ChatMessage[]>(CHAT_MESSAGES)
-  const [selectedModel, setSelectedModel] = React.useState<ModelOption>(MODELS[0])
   const [selectedFile, setSelectedFile] = React.useState<ActivityFile | null>(null)
   const messagesEndRef = React.useRef<HTMLDivElement>(null)
 
@@ -80,6 +51,8 @@ export function ChatView({ activeThread }: ChatViewProps) {
             "Got it. I can spin up the next steps — want me to scaffold the page, draft feature bullets, or generate an OG image?",
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           tokens: 32,
+          thoughtProcess:
+            "The user is asking for next steps. I should offer concrete options rather than a vague response. Based on the current project state (landing page scaffolded), the logical next steps are: email capture, OG image generation, or feature bullet drafting. I'll present these as clear choices.",
           citations: [{ label: 'notion://brand-voice', ref: 'notion' }],
         },
         {
@@ -89,6 +62,8 @@ export function ChatView({ activeThread }: ChatViewProps) {
             "Done. I've drafted the changes and queued the Reviewer agent. You can see the diff in the artifact panel on the right.",
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           tokens: 41,
+          thoughtProcess:
+            "The user needs a CTA section and a subscribe API. I'll create two files: a CTA component with copy that matches the brand voice, and a Next.js API route that handles email subscriptions. I checked the existing API patterns in the codebase — they use the App Router convention with route handlers.",
           fileActivity: {
             files: [
               { name: 'components/cta-section.tsx', action: 'create' },
@@ -117,13 +92,15 @@ export function ChatView({ activeThread }: ChatViewProps) {
             "Scaffolded. Three files created and a preview is deploying now. I'll ping you when it's live.",
           timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
           tokens: 28,
+          thoughtProcess:
+            "The user wants updates across multiple files. I'll edit the page, hero, and constants files to reflect the new copy, generate an OG image, and update the env file with the new deploy URL. The Reviewer agent will validate the changes before deploy.",
           fileActivity: {
             files: [
-              { name: 'app/page.tsx', action: 'edit' },
-              { name: 'components/hero.tsx', action: 'edit' },
-              { name: 'lib/constants.ts', action: 'edit' },
+              { name: 'app/page.tsx', action: 'edit', additions: 12, deletions: 4 },
+              { name: 'components/hero.tsx', action: 'edit', additions: 6, deletions: 2 },
+              { name: 'lib/constants.ts', action: 'edit', additions: 3, deletions: 1 },
               { name: 'public/og.png', action: 'create' },
-              { name: '.env.local', action: 'edit' },
+              { name: '.env.local', action: 'edit', additions: 1, deletions: 0 },
             ],
           },
           todos: [
@@ -142,58 +119,7 @@ export function ChatView({ activeThread }: ChatViewProps) {
 
   return (
     <div className="relative flex h-full flex-col overflow-hidden">
-      {/* Header — model selector dropdown on the left (replaces chat title/description/agents badge) */}
-      <div className="flex items-center justify-between border-b border-border/60 px-5 py-2.5">
-        <DropdownMenu>
-          <DropdownMenuTrigger asChild>
-            <button className="group flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-semibold text-foreground transition-colors hover:bg-accent">
-              {selectedModel.name}
-              <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-y-0.5" />
-            </button>
-          </DropdownMenuTrigger>
-          <DropdownMenuContent align="start" className="w-72">
-            <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-              Claude
-            </DropdownMenuLabel>
-            {MODELS.filter((m) => m.vendor === 'Claude').map((m) => (
-              <ModelItem
-                key={m.id}
-                model={m}
-                selected={selectedModel.id === m.id}
-                onSelect={() => setSelectedModel(m)}
-              />
-            ))}
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-              ChatGPT
-            </DropdownMenuLabel>
-            {MODELS.filter((m) => m.vendor === 'ChatGPT').map((m) => (
-              <ModelItem
-                key={m.id}
-                model={m}
-                selected={selectedModel.id === m.id}
-                onSelect={() => setSelectedModel(m)}
-              />
-            ))}
-            <DropdownMenuSeparator />
-            <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
-              Other
-            </DropdownMenuLabel>
-            {MODELS.filter((m) => m.vendor === 'Other').map((m) => (
-              <ModelItem
-                key={m.id}
-                model={m}
-                selected={selectedModel.id === m.id}
-                onSelect={() => setSelectedModel(m)}
-              />
-            ))}
-          </DropdownMenuContent>
-        </DropdownMenu>
-
-        {activeThreadData?.pinned && <Pin className="h-3.5 w-3.5 text-muted-foreground" />}
-      </div>
-
-      {/* Chat content area — full width */}
+      {/* Chat content area — full width (header removed, model selector is now in Topbar) */}
       <div className="flex-1 overflow-y-auto">
         {localMessages.length === 0 ? (
           <Greeting />
@@ -266,26 +192,6 @@ export function ChatView({ activeThread }: ChatViewProps) {
       {/* Code preview panel — slides in from the right when a file is clicked */}
       <CodePreviewPanel file={selectedFile} onClose={() => setSelectedFile(null)} />
     </div>
-  )
-}
-
-function ModelItem({
-  model,
-  selected,
-  onSelect,
-}: {
-  model: ModelOption
-  selected: boolean
-  onSelect: () => void
-}) {
-  return (
-    <DropdownMenuItem onClick={onSelect} className="flex-col items-start gap-0.5 py-2">
-      <div className="flex w-full items-center justify-between">
-        <span className="text-sm font-medium">{model.name}</span>
-        {selected && <Check className="h-3.5 w-3.5 text-foreground" />}
-      </div>
-      <span className="text-[11px] text-muted-foreground">{model.description}</span>
-    </DropdownMenuItem>
   )
 }
 
@@ -394,6 +300,11 @@ function MessageBubble({
       transition={{ duration: 0.3 }}
       className="mb-8"
     >
+      {/* Thought Process — collapsible, shown before content */}
+      {message.thoughtProcess && (
+        <ThoughtProcessRow thought={message.thoughtProcess} />
+      )}
+
       <div className="max-w-[90%] text-sm leading-relaxed text-foreground/95">
         {renderContent(message.content)}
       </div>
@@ -406,17 +317,21 @@ function MessageBubble({
       {/* Todos row */}
       {message.todos && <TodosRow todos={message.todos} />}
 
-      {/* Citations */}
+      {/* Citations — clickable links */}
       {message.citations && message.citations.length > 0 && (
         <div className="mt-3 flex flex-wrap items-center gap-1.5">
           <span className="text-[10px] text-muted-foreground">Sources:</span>
           {message.citations.map((c, i) => (
-            <span
+            <a
               key={i}
-              className="rounded-full bg-accent px-2 py-0.5 text-[10px] font-medium text-foreground/80"
+              href={c.ref}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-[10px] font-medium text-foreground/80 transition-colors hover:bg-accent/80 hover:text-foreground"
             >
               {c.label}
-            </span>
+              <ExternalLink className="h-2.5 w-2.5 opacity-60" />
+            </a>
           ))}
         </div>
       )}
@@ -489,6 +404,45 @@ function MessageMeta({ message, align }: { message: ChatMessage; align: 'left' |
   )
 }
 
+/** Collapsible "🧠 Thought Process" row — shown before AI content */
+function ThoughtProcessRow({ thought }: { thought: string }) {
+  const [expanded, setExpanded] = React.useState(false)
+  return (
+    <div className="mb-3">
+      <button
+        onClick={() => setExpanded(!expanded)}
+        className="group flex items-center gap-2 rounded-md py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+      >
+        <Brain className="h-3.5 w-3.5 text-foreground/80" />
+        <span className="font-medium">Thought Process</span>
+        <ChevronDown
+          className={cn(
+            'h-3 w-3 transition-transform',
+            expanded ? 'rotate-0' : '-rotate-90'
+          )}
+        />
+      </button>
+      <AnimatePresence initial={false}>
+        {expanded && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: 'auto', opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            className="overflow-hidden"
+          >
+            <div className="ml-5 mt-1 border-l border-border/60 pl-4">
+              <p className="py-1 text-[12px] leading-relaxed text-muted-foreground">
+                {thought}
+              </p>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
 /** Collapsible "⚡ Wrote N files >" row with file list */
 function FileActivityRow({
   activity,
@@ -497,7 +451,7 @@ function FileActivityRow({
   activity: { files: ActivityFile[] }
   onSelectFile: (file: ActivityFile) => void
 }) {
-  const [expanded, setExpanded] = React.useState(true)
+  const [expanded, setExpanded] = React.useState(false)
   const createCount = activity.files.filter((f) => f.action === 'create').length
   const editCount = activity.files.filter((f) => f.action === 'edit').length
   const deleteCount = activity.files.filter((f) => f.action === 'delete').length
@@ -517,7 +471,7 @@ function FileActivityRow({
           onClick={() => setExpanded(!expanded)}
           className="group flex items-center gap-2 rounded-md py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
         >
-          <Zap className="h-3.5 w-3.5 fill-foreground/80 text-foreground/80" />
+          <Zap className="h-3.5 w-3.5 text-foreground/80" />
           <span className="font-medium">
             Wrote {activity.files.length} file{activity.files.length !== 1 ? 's' : ''}
           </span>
@@ -585,6 +539,17 @@ function FileRow({
       <Icon className={cn('h-3 w-3 shrink-0', config.color)} />
       <span className="text-muted-foreground">{config.label}</span>
       <code className="flex-1 truncate font-mono text-foreground/90">{file.name}</code>
+      {/* Additions / Deletions for edit actions */}
+      {file.action === 'edit' && (file.additions != null || file.deletions != null) && (
+        <span className="flex shrink-0 items-center gap-1.5 font-mono text-[10px]">
+          {file.additions != null && (
+            <span className="text-foreground">+{file.additions}</span>
+          )}
+          {file.deletions != null && (
+            <span className="text-muted-foreground">-{file.deletions}</span>
+          )}
+        </span>
+      )}
       {clickable && (
         <span className="shrink-0 text-[10px] text-muted-foreground/60 transition-colors group-hover:text-foreground">
           →

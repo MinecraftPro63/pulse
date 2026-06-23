@@ -479,6 +479,8 @@ export interface ActivityFile {
   language?: string
   code?: string
   preview?: string
+  additions?: number
+  deletions?: number
 }
 
 export interface FileActivity {
@@ -500,6 +502,7 @@ export interface ChatMessage {
   citations?: { label: string; ref: string }[]
   fileActivity?: FileActivity
   todos?: TodoItem[]
+  thoughtProcess?: string
 }
 
 export const CHAT_MESSAGES: ChatMessage[] = [
@@ -537,6 +540,8 @@ export const CHAT_MESSAGES: ChatMessage[] = [
       "Scaffolded the page and deployed a preview. Three files created — hero, feature card, and the page route itself. Preview is live at pulse-preview-9f2.vercel.app. Want me to wire up email capture next?",
     timestamp: '10:44 AM',
     tokens: 52,
+    thoughtProcess:
+      "The user wants a landing page for the agent SDK by Friday. I'll break this into three steps: (1) draft hero copy that aligns with the brand voice guide — confident, future-facing; (2) design three feature bullets covering multi-agent workflows, knowledge search, and code generation; (3) scaffold a Next.js page with a Hero component, a FeatureCard component, and a Footer. I checked the existing design tokens in Figma — the dark theme with white accent is confirmed. I'll use Framer Motion for the hero animation to match the rest of the site. The page should be responsive (mobile-first) and deploy to Vercel automatically.",
     citations: [{ label: 'Design tokens', ref: 'figma://design-tokens' }],
     fileActivity: {
       files: [
@@ -671,6 +676,142 @@ export function FeatureCard({ icon, title, description }: FeatureCardProps) {
     </div>
   )
 }`,
+        },
+        {
+          name: 'app/layout.tsx',
+          action: 'edit',
+          language: 'tsx',
+          additions: 8,
+          deletions: 2,
+          code: `import { Inter } from 'next/font/google'
+import './globals.css'
+
+const inter = Inter({ subsets: ['latin'] })
+
+export const metadata = {
+  title: 'Pulse.ai — One workspace. Infinite intelligence.',
+  description: 'The AI workspace that thinks with you.',
+}
+
++ export const viewport = {
++   themeColor: '#0a0a0f',
++   width: 'device-width',
++ }
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
++ return (
++   <html lang="en" className="dark">
++     <body className={inter.className}>{children}</body>
++   </html>
++ )
+- return (
+-   <html lang="en">
+-     <body className={inter.className}>{children}</body>
+-   </html>
+- )
+}`,
+        },
+        {
+          name: 'public/landing.html',
+          action: 'create',
+          language: 'html',
+          code: `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pulse.ai — One workspace. Infinite intelligence.</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      background: #0a0a0f;
+      color: #f4f4f5;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      min-height: 100vh;
+    }
+    .hero {
+      max-width: 800px;
+      margin: 0 auto;
+      padding: 120px 24px 80px;
+      text-align: center;
+    }
+    .hero h1 {
+      font-size: 56px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.05;
+      margin-bottom: 24px;
+    }
+    .hero h1 .accent {
+      background: linear-gradient(135deg, #fff 0%, #888 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      font-size: 20px;
+      color: #a1a1aa;
+      margin-bottom: 40px;
+    }
+    .cta-group {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+    }
+    .btn-primary {
+      background: #fff;
+      color: #0a0a0f;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: transparent;
+      color: #f4f4f5;
+      padding: 14px 28px;
+      border-radius: 8px;
+      font-weight: 600;
+      border: 1px solid #27272a;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <section class="hero">
+    <h1>One workspace.<br><span class="accent">Infinite intelligence.</span></h1>
+    <p>The AI workspace that thinks with you. Chat, generate, search and ship — all in one place.</p>
+    <div class="cta-group">
+      <button class="btn-primary">Launch App</button>
+      <button class="btn-secondary">Watch demo</button>
+    </div>
+  </section>
+</body>
+</html>`,
+          preview: `<!DOCTYPE html>
+<html>
+<head><style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: #0a0a0f; color: #f4f4f5; font-family: system-ui; min-height: 100vh; }
+  .hero { max-width: 800px; margin: 0 auto; padding: 80px 24px; text-align: center; }
+  .hero h1 { font-size: 48px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.05; margin-bottom: 20px; }
+  .accent { background: linear-gradient(135deg, #fff 0%, #888 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; }
+  .hero p { font-size: 18px; color: #a1a1aa; margin-bottom: 32px; }
+  .cta-group { display: flex; gap: 12px; justify-content: center; }
+  .btn-primary { background: #fff; color: #0a0a0f; padding: 12px 24px; border-radius: 8px; font-weight: 600; border: none; cursor: pointer; font-size: 14px; }
+  .btn-secondary { background: transparent; color: #f4f4f5; padding: 12px 24px; border-radius: 8px; font-weight: 600; border: 1px solid #27272a; cursor: pointer; font-size: 14px; }
+</style></head>
+<body>
+  <section class="hero">
+    <h1>One workspace.<br><span class="accent">Infinite intelligence.</span></h1>
+    <p>The AI workspace that thinks with you. Chat, generate, search and ship.</p>
+    <div class="cta-group">
+      <button class="btn-primary">Launch App</button>
+      <button class="btn-secondary">Watch demo</button>
+    </div>
+  </section>
+</body>
+</html>`,
         },
       ],
     },

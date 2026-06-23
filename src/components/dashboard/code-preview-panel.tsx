@@ -171,7 +171,7 @@ export function CodePreviewPanel({ file, onClose }: CodePreviewPanelProps) {
                     className="h-full overflow-auto bg-[#0d0d12] font-mono text-[12px] leading-relaxed"
                   >
                     {file.code ? (
-                      <CodeWithLineNumbers code={file.code} language={file.language ?? 'tsx'} />
+                      <StreamingCode code={file.code} language={file.language ?? 'tsx'} refreshKey={refreshKey} />
                     ) : (
                       <div className="grid h-full place-items-center text-xs text-muted-foreground">
                         No code content
@@ -210,7 +210,79 @@ export function CodePreviewPanel({ file, onClose }: CodePreviewPanelProps) {
   )
 }
 
-/** Lightweight syntax-highlighted code block with line numbers (no external dep needed) */
+/** Streams code character-by-character to simulate the AI writing it live */
+function StreamingCode({
+  code,
+  language,
+  refreshKey,
+}: {
+  code: string
+  language: string
+  refreshKey: number
+}) {
+  const [displayedLength, setDisplayedLength] = React.useState(0)
+  const [done, setDone] = React.useState(false)
+
+  React.useEffect(() => {
+    setDisplayedLength(0)
+    setDone(false)
+    const total = code.length
+    // Stream at ~4 chars per tick, 12ms interval → ~330 chars/sec
+    const charsPerTick = 4
+    const interval = setInterval(() => {
+      setDisplayedLength((prev) => {
+        const next = prev + charsPerTick
+        if (next >= total) {
+          clearInterval(interval)
+          setDone(true)
+          return total
+        }
+        return next
+      })
+    }, 12)
+    return () => clearInterval(interval)
+  }, [refreshKey])
+
+  const visibleCode = code.slice(0, displayedLength)
+  const visibleLines = visibleCode.split('\n')
+  // If we're mid-stream and the last line isn't complete, don't show a trailing newline
+  const totalLines = code.split('\n').length
+  const currentLineCount = visibleLines.length
+
+  return (
+    <div className="flex">
+      {/* Line numbers — show all line numbers but only highlight up to current */}
+      <div className="select-none border-r border-border/40 px-3 py-4 text-right text-muted-foreground/40">
+        {Array.from({ length: totalLines }).map((_, i) => (
+          <div
+            key={i}
+            className={cn(
+              'leading-relaxed',
+              i < currentLineCount ? 'text-muted-foreground/40' : 'text-muted-foreground/15'
+            )}
+          >
+            {i + 1}
+          </div>
+        ))}
+      </div>
+      {/* Streaming code content */}
+      <pre className="flex-1 overflow-x-auto px-4 py-4">
+        <code>
+          {visibleLines.map((line, i) => (
+            <div key={i} className="leading-relaxed">
+              {highlightLine(line, language)}
+              {/* Blinking cursor on the last line while streaming */}
+              {!done && i === currentLineCount - 1 && (
+                <span className="ml-0.5 inline-block h-3 w-1.5 animate-pulse bg-foreground/80 align-middle" />
+              )}
+            </div>
+          ))}
+        </code>
+      </pre>
+    </div>
+  )
+}
+
 function CodeWithLineNumbers({ code, language }: { code: string; language: string }) {
   const lines = code.split('\n')
   return (

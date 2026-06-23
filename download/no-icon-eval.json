@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "In the left sidebar, the Pinned and Recent chat thread lists show **only the title text with no icon** next to the chat thread titles. There is no small chat - bubble/MessageSquare icon on the left side of the title for each chat thread.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782174977,
+  "id": "20260623083611b21449a7fe9a4772",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623083611b21449a7fe9a4772",
+  "usage": {
+    "completion_tokens": 54,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1033,
+    "prompt_tokens_details": {
+      "cached_tokens": 7
+    },
+    "total_tokens": 1087
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) No 'Back' button on the left (correct, should not be there).  \n2) No 'AI Chat' title text (correct, should not be there).  \n3) Yes, the model name \"Claude Opus 4.8\" with a dropdown chevron is the FIRST item on the left.  \n4) Yes, there is an \"Upgrade\" pill button next to the model.  \n5) Yes, on the right side, there are Share (export icon) and three-dots (menu) buttons.  \n\nTop bar layout: Left side starts with \"Claude Opus 4.8\" (model name + chevron) → \"Upgrade\" pill → [space] → Right side has Search bar → Share icon → three-dots menu.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782174753,
+  "id": "20260623083229c0ebeef658a5443b",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623083229c0ebeef658a5443b",
+  "usage": {
+    "completion_tokens": 164,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1102,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 1266
+  }
+}

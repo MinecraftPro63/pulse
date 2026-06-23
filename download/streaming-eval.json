@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "The code in the preview panel is **not being written live (streaming)** — the full code shown is complete (not partially written). The code area displays the entire HTML structure (DOCTYPE, html, head, meta tags, title, style, and body elements) without a blinking cursor or partial code. It appears as a fully rendered code snippet.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782174923,
+  "id": "20260623083521abdd00490b37453c",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623083521abdd00490b37453c",
+  "usage": {
+    "completion_tokens": 72,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1040,
+    "prompt_tokens_details": {
+      "cached_tokens": 6
+    },
+    "total_tokens": 1112
+  }
+}

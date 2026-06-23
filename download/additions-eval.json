@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Here are the details for each file row in the \"Wrote 5 files\" section:  \n\n1. **First file row**  \n   - Action: Create file  \n   - File name: `app/page.tsx`  \n   - Additions/deletions: Not applicable (no +X/-Y shown, as it’s a new file)  \n\n2. **Second file row**  \n   - Action: Create file  \n   - File name: `components/hero.tsx`  \n   - Additions/deletions: Not applicable (no +X/-Y shown, as it’s a new file)  \n\n3. **Third file row**  \n   - Action: Create file  \n   - File name: `components/feature-card.tsx`  \n   - Additions/deletions: Not applicable (no +X/-Y shown, as it’s a new file)  \n\n4. **Fourth file row**  \n   - Action: Edit file  \n   - File name: `app/layout.tsx`  \n   - Additions/deletions: Yes, `+8 -2` (8 additions, 2 deletions)",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782174891,
+  "id": "20260623083444c5cf35fc7a114931",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623083444c5cf35fc7a114931",
+  "usage": {
+    "completion_tokens": 237,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1052,
+    "prompt_tokens_details": {
+      "cached_tokens": 6
+    },
+    "total_tokens": 1289
+  }
+}

@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "The 'Thought Process' section is expanded, showing planning text. The visible text inside it describes the user’s request for an agent SDK landing page, outlines three steps (drafting hero copy, designing feature bullets, scaffolding a Next.js page), mentions design tokens (dark theme with white accent), animation (Framer Motion), responsiveness, and deployment (Vercel). It also notes the page was scaffolded and deployed with a live preview link, and asks about wiring up email capture next.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782174865,
+  "id": "2026062308334933c33fde45784813",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "2026062308334933c33fde45784813",
+  "usage": {
+    "completion_tokens": 101,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1000,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 1101
+  }
+}

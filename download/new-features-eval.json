@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) No, there is no 'Thought Process' row with a brain icon before the AI message text.  \n2) Yes, the 'Wrote 5 files' row is COLLAPSED (only the header is visible, not the file list).  \n3) Yes, the lightning bolt icon on 'Wrote 5 files' is an OUTLINE icon (not filled).  \n4) Yes, the Todos are expanded (showing the todo items: \"Draft hero copy\", \"Scaffold Next.js page\", \"Wire up email capture\", \"Generate OG Image\").  \n5) Yes, the source/citation chip (\"Design tokens\") shows with a small external-link icon.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782174774,
+  "id": "20260623083249198edb7f4aca4c7a",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623083249198edb7f4aca4c7a",
+  "usage": {
+    "completion_tokens": 142,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1094,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 1236
+  }
+}

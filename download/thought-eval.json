@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "No, there is no 'Thought Process' row with a brain icon visible in the chat.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782174791,
+  "id": "20260623083308dc6b35e7440e44a4",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623083308dc6b35e7440e44a4",
+  "usage": {
+    "completion_tokens": 22,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1020,
+    "prompt_tokens_details": {
+      "cached_tokens": 7
+    },
+    "total_tokens": 1042
+  }
+}

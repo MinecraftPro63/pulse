@@ -22,6 +22,7 @@ import {
   Share,
   Trash2,
   Pin as PinIcon,
+  Check,
 } from 'lucide-react'
 import { DASHBOARD_NAV, CHAT_THREADS, type ChatThread } from '@/lib/constants'
 import { Logo } from '@/components/shared/logo'
@@ -32,6 +33,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
   DropdownMenuSeparator,
+  DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu'
 import { useToast } from '@/hooks/use-toast'
 import { cn } from '@/lib/utils'
@@ -201,7 +203,7 @@ export function Sidebar({
                   <ChevronDown className="h-3.5 w-3.5 opacity-70" />
                 </button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-56">
+              <DropdownMenuContent align="center" className="w-56">
                 <DropdownMenuItem onClick={onNewChat}>
                   <MessageSquare className="mr-2 h-4 w-4" />
                   <div className="flex flex-col">
@@ -384,7 +386,7 @@ export function Sidebar({
             </DropdownMenuTrigger>
             <DropdownMenuContent
               side={collapsed ? 'right' : 'top'}
-              align="start"
+              align="center"
               className="w-52"
             >
               <div className="px-2 py-1.5">
@@ -436,16 +438,10 @@ function ThreadButton({
     <button
       onClick={onClick}
       className={cn(
-        'group flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left transition-colors',
+        'group flex w-full items-center gap-2 rounded-md px-2.5 py-1.5 text-left transition-colors',
         active ? 'bg-accent' : 'hover:bg-accent/50'
       )}
     >
-      <MessageSquare
-        className={cn(
-          'h-3 w-3 shrink-0',
-          active ? 'text-foreground' : 'text-muted-foreground/60'
-        )}
-      />
       <div className="min-w-0 flex-1">
         <div className="flex items-center justify-between gap-1.5">
           <span
@@ -470,17 +466,47 @@ function ThreadButton({
 
 interface TopbarProps {
   title: string
+  activePage: string
+  selectedModelId: string
+  onModelChange: (id: string) => void
   onOpenSidebar: () => void
   onExit: () => void
 }
 
-export function Topbar({ title, onOpenSidebar, onExit }: TopbarProps) {
+interface TopbarModel {
+  id: string
+  name: string
+  vendor: 'Claude' | 'ChatGPT' | 'Other'
+  description: string
+}
+
+const TOPBAR_MODELS: TopbarModel[] = [
+  { id: 'claude-opus-4-8', name: 'Claude Opus 4.8', vendor: 'Claude', description: 'Most capable. Best for complex reasoning.' },
+  { id: 'claude-opus-4-7', name: 'Claude Opus 4.7', vendor: 'Claude', description: 'Previous Opus. Strong, stable, cheaper.' },
+  { id: 'claude-sonnet-4-6', name: 'Claude Sonnet 4.6', vendor: 'Claude', description: 'Balanced speed and intelligence.' },
+  { id: 'chatgpt-5-5', name: 'ChatGPT 5.5', vendor: 'ChatGPT', description: 'Latest OpenAI frontier model.' },
+  { id: 'chatgpt-5', name: 'ChatGPT 5', vendor: 'ChatGPT', description: 'Previous generation. Reliable.' },
+  { id: 'gemini-3-pro', name: 'Gemini 3 Pro', vendor: 'Other', description: 'Google. Long context, multimodal.' },
+  { id: 'llama-4-405b', name: 'Llama 4 405B', vendor: 'Other', description: 'Open-source. Self-hostable.' },
+  { id: 'mistral-large-3', name: 'Mistral Large 3', vendor: 'Other', description: 'European. Strong code generation.' },
+]
+
+export function Topbar({
+  title,
+  activePage,
+  selectedModelId,
+  onModelChange,
+  onOpenSidebar,
+  onExit,
+}: TopbarProps) {
   const { toast } = useToast()
+  const selectedModel = TOPBAR_MODELS.find((m) => m.id === selectedModelId) ?? TOPBAR_MODELS[0]
+  const isChat = activePage === 'chat'
 
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center justify-between gap-4 border-b border-border/60 bg-background/70 px-4 backdrop-blur-xl sm:px-6">
-      {/* LEFT: Back + Title + Upgrade pill */}
-      <div className="flex items-center gap-3 min-w-0">
+      {/* LEFT: Model selector (chat) OR Title (other pages) + Upgrade pill */}
+      <div className="flex items-center gap-2 min-w-0">
         <button
           onClick={onOpenSidebar}
           className="rounded-md p-1.5 text-muted-foreground hover:bg-accent lg:hidden"
@@ -488,17 +514,59 @@ export function Topbar({ title, onOpenSidebar, onExit }: TopbarProps) {
         >
           <ChevronLeft className="h-5 w-5 rotate-180" />
         </button>
-        <button
-          onClick={onExit}
-          className="hidden items-center gap-1.5 rounded-md px-2 py-1 text-xs text-muted-foreground hover:text-foreground lg:flex"
-        >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back
-        </button>
-        <div className="hidden h-4 w-px bg-border lg:block" />
-        <h1 className="truncate text-sm font-semibold text-foreground sm:text-base">{title}</h1>
 
-        {/* Upgrade pill — left side */}
+        {isChat ? (
+          /* Model selector dropdown — top left */
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <button className="group flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-semibold text-foreground transition-colors hover:bg-accent">
+                {selectedModel.name}
+                <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-y-0.5" />
+              </button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent align="start" className="w-72">
+              <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                Claude
+              </DropdownMenuLabel>
+              {TOPBAR_MODELS.filter((m) => m.vendor === 'Claude').map((m) => (
+                <TopbarModelItem
+                  key={m.id}
+                  model={m}
+                  selected={selectedModelId === m.id}
+                  onSelect={() => onModelChange(m.id)}
+                />
+              ))}
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                ChatGPT
+              </DropdownMenuLabel>
+              {TOPBAR_MODELS.filter((m) => m.vendor === 'ChatGPT').map((m) => (
+                <TopbarModelItem
+                  key={m.id}
+                  model={m}
+                  selected={selectedModelId === m.id}
+                  onSelect={() => onModelChange(m.id)}
+                />
+              ))}
+              <DropdownMenuSeparator />
+              <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+                Other
+              </DropdownMenuLabel>
+              {TOPBAR_MODELS.filter((m) => m.vendor === 'Other').map((m) => (
+                <TopbarModelItem
+                  key={m.id}
+                  model={m}
+                  selected={selectedModelId === m.id}
+                  onSelect={() => onModelChange(m.id)}
+                />
+              ))}
+            </DropdownMenuContent>
+          </DropdownMenu>
+        ) : (
+          <h1 className="truncate text-sm font-semibold text-foreground sm:text-base">{title}</h1>
+        )}
+
+        {/* Upgrade pill — beside model/title */}
         <button
           onClick={() => toast({ title: 'Upgrade', description: 'Redirecting to billing…' })}
           className="hidden items-center gap-1.5 rounded-full border border-border/60 bg-card/40 px-3 py-1 text-[11px] font-medium text-muted-foreground transition-colors hover:bg-accent hover:text-foreground sm:flex"
@@ -558,5 +626,25 @@ export function Topbar({ title, onOpenSidebar, onExit }: TopbarProps) {
         </DropdownMenu>
       </div>
     </header>
+  )
+}
+
+function TopbarModelItem({
+  model,
+  selected,
+  onSelect,
+}: {
+  model: TopbarModel
+  selected: boolean
+  onSelect: () => void
+}) {
+  return (
+    <DropdownMenuItem onClick={onSelect} className="flex-col items-start gap-0.5 py-2">
+      <div className="flex w-full items-center justify-between">
+        <span className="text-sm font-medium">{model.name}</span>
+        {selected && <Check className="h-3.5 w-3.5 text-foreground" />}
+      </div>
+      <span className="text-[11px] text-muted-foreground">{model.description}</span>
+    </DropdownMenuItem>
   )
 }

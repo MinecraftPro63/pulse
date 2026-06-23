@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "The code is partially written (streaming live). Approximately 5 lines of code are visible (import statements and the start of the `Home` function), and there is a blinking cursor at the end of the visible code (after the opening curly brace of the `Home` function).",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782174956,
+  "id": "202606230835515a741d291ff94e92",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202606230835515a741d291ff94e92",
+  "usage": {
+    "completion_tokens": 58,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1021,
+    "prompt_tokens_details": {
+      "cached_tokens": 7
+    },
+    "total_tokens": 1079
+  }
+}

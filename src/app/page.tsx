@@ -36,6 +36,7 @@ export default function Home() {
   const [activeThread, setActiveThread] = React.useState<string>('t1')
   const [mobileSidebarOpen, setMobileSidebarOpen] = React.useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
+  const [selectedModelId, setSelectedModelId] = React.useState('claude-opus-4-8')
 
   // Sync URL hash so the user can deep-link
   React.useEffect(() => {
@@ -120,6 +121,9 @@ export default function Home() {
             <div className="flex flex-1 flex-col overflow-hidden">
               <Topbar
                 title={PAGE_TITLES[activePage]}
+                activePage={activePage}
+                selectedModelId={selectedModelId}
+                onModelChange={setSelectedModelId}
                 onOpenSidebar={() => setMobileSidebarOpen(true)}
                 onExit={exitToLanding}
               />
