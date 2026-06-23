@@ -9,10 +9,11 @@ import { cn } from '@/lib/utils'
 
 interface ChatViewProps {
   activeThread: string
+  selectedModelId?: string
   onChatCreated?: (chatId: string) => void
 }
 
-export function ChatView({ activeThread, onChatCreated }: ChatViewProps) {
+export function ChatView({ activeThread, selectedModelId, onChatCreated }: ChatViewProps) {
   const [input, setInput] = React.useState('')
   const [typing, setTyping] = React.useState(false)
   const [waitingForAI, setWaitingForAI] = React.useState(false)
@@ -200,7 +201,7 @@ export function ChatView({ activeThread, onChatCreated }: ChatViewProps) {
       const aiResponse = await fetch(`/api/chats/${finalChatId}/ai`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: 'pulse-ai' }),
+        body: JSON.stringify({ model: selectedModelId || 'pulse-ai' }),
       })
 
       if (!aiResponse.ok) {

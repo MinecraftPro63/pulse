@@ -202,6 +202,7 @@ export default function Home() {
                     {activePage === 'chat' && (
                       <ChatView
                         activeThread={activeThread}
+                        selectedModelId={selectedModelId}
                         onChatCreated={(chatId) => {
                           setActiveThread(chatId)
                           setChatBrowseRefreshKey((k) => k + 1)
