@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "1) Yes, the chat title and description are removed from the top.  \n2) Yes, there is a model name shown as a button (\"Claude Opus 4.8\") with a dropdown chevron on the LEFT side.  \n3) Yes, the chevron/dropdown icon is gray (muted color).  \n4) Yes, the '4 agents' badge is gone.  \n5) Yes, the 'GPT-class' button is gone.  \n\nAt the top of the chat area, the layout now shows \"AI Chat\" as the main title, with \"Claude Opus 4.8\" as a model selector button (with a left-side gray chevron) to the right of \"AI Chat\". No chat title/description, \"4 agents\" badge, or \"GPT-class\" button are present.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782173262,
+  "id": "20260623080736e27ac07ee7cd4433",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623080736e27ac07ee7cd4433",
+  "usage": {
+    "completion_tokens": 176,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1102,
+    "prompt_tokens_details": {
+      "cached_tokens": 7
+    },
+    "total_tokens": 1278
+  }
+}

@@ -4,7 +4,33 @@ import * as React from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Pin, Paperclip, Send, Sparkles, Globe, FileUp, Code2, ChevronDown, Zap, FileText, FilePlus, FileEdit, FileX, Check, ListTodo, CheckCircle2, Circle } from 'lucide-react'
 import { CHAT_THREADS, CHAT_MESSAGES, type ChatMessage, type TodoItem } from '@/lib/constants'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+  DropdownMenuSeparator,
+  DropdownMenuLabel,
+} from '@/components/ui/dropdown-menu'
 import { cn } from '@/lib/utils'
+
+interface ModelOption {
+  id: string
+  name: string
+  vendor: 'Claude' | 'ChatGPT' | 'Other'
+  description: string
+}
+
+const MODELS: ModelOption[] = [
+  { id: 'claude-opus-4-8', name: 'Claude Opus 4.8', vendor: 'Claude', description: 'Most capable. Best for complex reasoning.' },
+  { id: 'claude-opus-4-7', name: 'Claude Opus 4.7', vendor: 'Claude', description: 'Previous Opus. Strong, stable, cheaper.' },
+  { id: 'claude-sonnet-4-6', name: 'Claude Sonnet 4.6', vendor: 'Claude', description: 'Balanced speed and intelligence.' },
+  { id: 'chatgpt-5-5', name: 'ChatGPT 5.5', vendor: 'ChatGPT', description: 'Latest OpenAI frontier model.' },
+  { id: 'chatgpt-5', name: 'ChatGPT 5', vendor: 'ChatGPT', description: 'Previous generation. Reliable.' },
+  { id: 'gemini-3-pro', name: 'Gemini 3 Pro', vendor: 'Other', description: 'Google. Long context, multimodal.' },
+  { id: 'llama-4-405b', name: 'Llama 4 405B', vendor: 'Other', description: 'Open-source. Self-hostable.' },
+  { id: 'mistral-large-3', name: 'Mistral Large 3', vendor: 'Other', description: 'European. Strong code generation.' },
+]
 
 interface ChatViewProps {
   activeThread: string
@@ -16,6 +42,7 @@ export function ChatView({ activeThread }: ChatViewProps) {
   const [input, setInput] = React.useState('')
   const [typing, setTyping] = React.useState(false)
   const [localMessages, setLocalMessages] = React.useState<ChatMessage[]>(CHAT_MESSAGES)
+  const [selectedModel, setSelectedModel] = React.useState<ModelOption>(MODELS[0])
   const messagesEndRef = React.useRef<HTMLDivElement>(null)
 
   React.useEffect(() => {
@@ -113,28 +140,55 @@ export function ChatView({ activeThread }: ChatViewProps) {
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      {/* Header */}
-      <div className="flex items-center justify-between border-b border-border/60 px-5 py-3">
-        <div className="min-w-0">
-          <div className="flex items-center gap-2">
-            <h2 className="truncate text-sm font-semibold">
-              {activeThreadData?.title ?? 'New chat'}
-            </h2>
-            {activeThreadData?.pinned && <Pin className="h-3 w-3 text-muted-foreground" />}
-          </div>
-          <p className="truncate text-xs text-muted-foreground">
-            {activeThreadData?.preview}
-          </p>
-        </div>
-        <div className="flex items-center gap-2">
-          <span className="rounded-full bg-accent px-2.5 py-1 text-[10px] font-medium text-muted-foreground">
-            4 agents
-          </span>
-          <button className="flex items-center gap-1 rounded-md border border-border/60 bg-card/40 px-2.5 py-1 text-xs text-muted-foreground hover:bg-card">
-            GPT-class
-            <ChevronDown className="h-3 w-3" />
-          </button>
-        </div>
+      {/* Header — model selector dropdown on the left (replaces chat title/description/agents badge) */}
+      <div className="flex items-center justify-between border-b border-border/60 px-5 py-2.5">
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button className="group flex items-center gap-1.5 rounded-md px-2 py-1 text-sm font-semibold text-foreground transition-colors hover:bg-accent">
+              {selectedModel.name}
+              <ChevronDown className="h-3.5 w-3.5 text-muted-foreground transition-transform group-hover:translate-y-0.5" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="start" className="w-72">
+            <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+              Claude
+            </DropdownMenuLabel>
+            {MODELS.filter((m) => m.vendor === 'Claude').map((m) => (
+              <ModelItem
+                key={m.id}
+                model={m}
+                selected={selectedModel.id === m.id}
+                onSelect={() => setSelectedModel(m)}
+              />
+            ))}
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+              ChatGPT
+            </DropdownMenuLabel>
+            {MODELS.filter((m) => m.vendor === 'ChatGPT').map((m) => (
+              <ModelItem
+                key={m.id}
+                model={m}
+                selected={selectedModel.id === m.id}
+                onSelect={() => setSelectedModel(m)}
+              />
+            ))}
+            <DropdownMenuSeparator />
+            <DropdownMenuLabel className="text-[10px] font-semibold uppercase tracking-wider text-muted-foreground/70">
+              Other
+            </DropdownMenuLabel>
+            {MODELS.filter((m) => m.vendor === 'Other').map((m) => (
+              <ModelItem
+                key={m.id}
+                model={m}
+                selected={selectedModel.id === m.id}
+                onSelect={() => setSelectedModel(m)}
+              />
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
+
+        {activeThreadData?.pinned && <Pin className="h-3.5 w-3.5 text-muted-foreground" />}
       </div>
 
       {/* Chat content area — full width */}
@@ -202,6 +256,26 @@ export function ChatView({ activeThread }: ChatViewProps) {
         </div>
       </div>
     </div>
+  )
+}
+
+function ModelItem({
+  model,
+  selected,
+  onSelect,
+}: {
+  model: ModelOption
+  selected: boolean
+  onSelect: () => void
+}) {
+  return (
+    <DropdownMenuItem onClick={onSelect} className="flex-col items-start gap-0.5 py-2">
+      <div className="flex w-full items-center justify-between">
+        <span className="text-sm font-medium">{model.name}</span>
+        {selected && <Check className="h-3.5 w-3.5 text-foreground" />}
+      </div>
+      <span className="text-[11px] text-muted-foreground">{model.description}</span>
+    </DropdownMenuItem>
   )
 }
 
