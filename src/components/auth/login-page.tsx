@@ -51,8 +51,13 @@ export function LoginPage({ onLogin, onBack }: LoginPageProps) {
     }
   }
 
-  const socialLogin = (_provider: 'google' | 'github') => {
-    setError('Social login is not configured yet. Use email/password for now.')
+  const socialLogin = (provider: 'google' | 'github') => {
+    if (provider === 'google') {
+      // Redirect to Google OAuth
+      window.location.href = '/api/auth/google'
+    } else {
+      setError('GitHub login is not configured yet. Use email/password or Google.')
+    }
   }
 
   return (
