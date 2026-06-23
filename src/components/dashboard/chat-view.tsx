@@ -230,10 +230,18 @@ export function ChatView({ activeThread, onChatCreated }: ChatViewProps) {
       }
     } catch (error) {
       setTyping(false)
+      const errMsg = error instanceof Error ? error.message : 'AI call failed'
+      // Check if it's a "no API key" error vs an API error (quota, rate limit, etc.)
+      const isNoKey = errMsg.toLowerCase().includes('no gemini api key') ||
+                       errMsg.toLowerCase().includes('no claude api key') ||
+                       errMsg.toLowerCase().includes('no openai api key')
+      const helpText = isNoKey
+        ? 'Add your API key in Settings → AI Models.'
+        : 'Your API key is working but the request failed. If this is a quota error, wait a bit and try again, or enable billing on your AI provider account.'
       const errorMsg: ChatMessage = {
         id: `e-${Date.now()}`,
         role: 'assistant',
-        content: `⚠️ **Error:** ${error instanceof Error ? error.message : 'AI call failed'}\n\nMake sure you've added your API key in Settings → AI Models.`,
+        content: `⚠️ **Error:** ${errMsg}\n\n${helpText}`,
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         tokens: 0,
       }
