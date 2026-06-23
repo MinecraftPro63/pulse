@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "Yes, there is a code preview panel that slid in from the right side. Here’s a detailed breakdown of its elements:  \n\n1. **File name at the top-left**: Yes. The file name “app/page.tsx” is displayed at the top-left of the panel, next to the language label.  \n2. **Language (TSX) shown**: Yes. The language “TSX” is displayed to the right of the file name, in a smaller font.  \n3. **Action buttons at the top-right**: Yes. There are four action buttons at the top-right: a “Copy” button (clipboard icon), a “Refresh” button (circular arrow icon), a “Fullscreen” button (expand icon), and a “Close” button (X icon).  \n4. **“Code” and “Preview” tabs**: Yes. Below the file name and language, there are two tabs: “Code” (with a code icon, currently active) and “Preview” (with an eye icon, currently inactive).  \n5. **Code visible with line numbers and syntax highlighting**: Yes. The panel displays code with:  \n   - **Line numbers** (1, 2, 3, etc.) aligned to the left of the code.  \n   - **Syntax highlighting**: Different colors for keywords (e.g., “import”, “export”), strings (e.g., “One workspace. Infinite intelligence.”), and JSX tags (e.g., `<main>`, `<Hero>`).  \n   - The code itself is a React/TSX component (e.g., `export default function Home() { ... }`) with imports and JSX structure.  \n\n\nThe panel has a dark background (consistent with the overall UI theme) and is positioned to the right of the main chat area, with a clear visual separation from the left sidebar and central chat content.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782173952,
+  "id": "202606230819040783baad3b1644dc",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202606230819040783baad3b1644dc",
+  "usage": {
+    "completion_tokens": 384,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1084,
+    "prompt_tokens_details": {
+      "cached_tokens": 6
+    },
+    "total_tokens": 1468
+  }
+}

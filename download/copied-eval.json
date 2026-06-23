@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "The copy button in the top - right area of the code panel currently shows a copy icon (not a checkmark). This means the copy action has not yet been completed, and the icon remains in its original copy - symbol state. copy icon (not a checkmark)",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782174026,
+  "id": "20260623082024f2b3163938144b45",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623082024f2b3163938144b45",
+  "usage": {
+    "completion_tokens": 59,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1018,
+    "prompt_tokens_details": {
+      "cached_tokens": 6
+    },
+    "total_tokens": 1077
+  }
+}

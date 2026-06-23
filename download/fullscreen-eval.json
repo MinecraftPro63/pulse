@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "The code/preview panel appears to be in **fullscreen mode** (covering most of the screen with a dark backdrop). It occupies nearly the entire visible area of the screen, with a dark background that extends across the width and height of the display. The panel is positioned to fill the screen, leaving minimal (or no) visible space around its edges, and there is no indication of it being docked to the right side (which would typically show a narrower, side - aligned layout).",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782174005,
+  "id": "202606230819583de7b48b5be54891",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202606230819583de7b48b5be54891",
+  "usage": {
+    "completion_tokens": 99,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1020,
+    "prompt_tokens_details": {
+      "cached_tokens": 4
+    },
+    "total_tokens": 1119
+  }
+}

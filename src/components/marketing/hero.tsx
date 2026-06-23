@@ -19,7 +19,6 @@ export function Hero({ onLaunchApp }: HeroProps) {
   })
 
   const y = useTransform(scrollYProgress, [0, 1], [0, 120])
-  const opacity = useTransform(scrollYProgress, [0, 0.7], [1, 0])
   const scale = useTransform(scrollYProgress, [0, 1], [1, 0.94])
 
   // Parallax tilt for floating mockup
@@ -50,7 +49,7 @@ export function Hero({ onLaunchApp }: HeroProps) {
       <GradientMesh variant="hero" className="-z-10" />
 
       <motion.div
-        style={{ y, opacity, scale }}
+        style={{ y, scale }}
         className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
       >
         {/* Announcement pill */}

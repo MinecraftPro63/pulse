@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Pin, Paperclip, Send, Sparkles, Globe, FileUp, Code2, ChevronDown, Zap, FileText, FilePlus, FileEdit, FileX, Check, ListTodo, CheckCircle2, Circle } from 'lucide-react'
-import { CHAT_THREADS, CHAT_MESSAGES, type ChatMessage, type TodoItem } from '@/lib/constants'
+import { CHAT_THREADS, CHAT_MESSAGES, type ChatMessage, type TodoItem, type ActivityFile } from '@/lib/constants'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -12,6 +12,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuLabel,
 } from '@/components/ui/dropdown-menu'
+import { CodePreviewPanel } from '@/components/dashboard/code-preview-panel'
 import { cn } from '@/lib/utils'
 
 interface ModelOption {
@@ -43,6 +44,7 @@ export function ChatView({ activeThread }: ChatViewProps) {
   const [typing, setTyping] = React.useState(false)
   const [localMessages, setLocalMessages] = React.useState<ChatMessage[]>(CHAT_MESSAGES)
   const [selectedModel, setSelectedModel] = React.useState<ModelOption>(MODELS[0])
+  const [selectedFile, setSelectedFile] = React.useState<ActivityFile | null>(null)
   const messagesEndRef = React.useRef<HTMLDivElement>(null)
 
   React.useEffect(() => {
@@ -139,7 +141,7 @@ export function ChatView({ activeThread }: ChatViewProps) {
   }
 
   return (
-    <div className="flex h-full flex-col overflow-hidden">
+    <div className="relative flex h-full flex-col overflow-hidden">
       {/* Header — model selector dropdown on the left (replaces chat title/description/agents badge) */}
       <div className="flex items-center justify-between border-b border-border/60 px-5 py-2.5">
         <DropdownMenu>
@@ -198,7 +200,12 @@ export function ChatView({ activeThread }: ChatViewProps) {
         ) : (
           <div className="mx-auto max-w-3xl px-6 py-8">
             {localMessages.map((msg, i) => (
-              <MessageBubble key={msg.id} message={msg} isLast={i === localMessages.length - 1} />
+              <MessageBubble
+                key={msg.id}
+                message={msg}
+                isLast={i === localMessages.length - 1}
+                onSelectFile={setSelectedFile}
+              />
             ))}
             {typing && <TypingIndicator />}
             <div ref={messagesEndRef} className="h-4" />
@@ -255,6 +262,9 @@ export function ChatView({ activeThread }: ChatViewProps) {
           </p>
         </div>
       </div>
+
+      {/* Code preview panel — slides in from the right when a file is clicked */}
+      <CodePreviewPanel file={selectedFile} onClose={() => setSelectedFile(null)} />
     </div>
   )
 }
@@ -347,7 +357,15 @@ function Greeting() {
   )
 }
 
-function MessageBubble({ message, isLast }: { message: ChatMessage; isLast: boolean }) {
+function MessageBubble({
+  message,
+  isLast,
+  onSelectFile,
+}: {
+  message: ChatMessage
+  isLast: boolean
+  onSelectFile: (file: ActivityFile) => void
+}) {
   const isUser = message.role === 'user'
 
   if (isUser) {
@@ -381,7 +399,9 @@ function MessageBubble({ message, isLast }: { message: ChatMessage; isLast: bool
       </div>
 
       {/* File activity row */}
-      {message.fileActivity && <FileActivityRow activity={message.fileActivity} />}
+      {message.fileActivity && (
+        <FileActivityRow activity={message.fileActivity} onSelectFile={onSelectFile} />
+      )}
 
       {/* Todos row */}
       {message.todos && <TodosRow todos={message.todos} />}
@@ -470,7 +490,13 @@ function MessageMeta({ message, align }: { message: ChatMessage; align: 'left' |
 }
 
 /** Collapsible "⚡ Wrote N files >" row with file list */
-function FileActivityRow({ activity }: { activity: { files: { name: string; action: 'create' | 'edit' | 'delete' }[] } }) {
+function FileActivityRow({
+  activity,
+  onSelectFile,
+}: {
+  activity: { files: ActivityFile[] }
+  onSelectFile: (file: ActivityFile) => void
+}) {
   const [expanded, setExpanded] = React.useState(true)
   const createCount = activity.files.filter((f) => f.action === 'create').length
   const editCount = activity.files.filter((f) => f.action === 'edit').length
@@ -486,21 +512,23 @@ function FileActivityRow({ activity }: { activity: { files: { name: string; acti
 
   return (
     <div className="mt-3">
-      <button
-        onClick={() => setExpanded(!expanded)}
-        className="group flex items-center gap-2 rounded-md py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
-      >
-        <Zap className="h-3.5 w-3.5 fill-foreground/80 text-foreground/80" />
-        <span className="font-medium">
-          Wrote {activity.files.length} file{activity.files.length !== 1 ? 's' : ''}
-        </span>
-        <ChevronDown
-          className={cn(
-            'h-3 w-3 transition-transform',
-            expanded ? 'rotate-0' : '-rotate-90'
-          )}
-        />
-      </button>
+      <div className="flex items-center">
+        <button
+          onClick={() => setExpanded(!expanded)}
+          className="group flex items-center gap-2 rounded-md py-1 text-xs text-muted-foreground transition-colors hover:text-foreground"
+        >
+          <Zap className="h-3.5 w-3.5 fill-foreground/80 text-foreground/80" />
+          <span className="font-medium">
+            Wrote {activity.files.length} file{activity.files.length !== 1 ? 's' : ''}
+          </span>
+          <ChevronDown
+            className={cn(
+              'h-3 w-3 transition-transform',
+              expanded ? 'rotate-0' : '-rotate-90'
+            )}
+          />
+        </button>
+      </div>
 
       <AnimatePresence initial={false}>
         {expanded && (
@@ -513,7 +541,7 @@ function FileActivityRow({ activity }: { activity: { files: { name: string; acti
           >
             <div className="ml-5 mt-1 space-y-0.5 border-l border-border/60 pl-4">
               {activity.files.map((file, i) => (
-                <FileRow key={i} file={file} />
+                <FileRow key={i} file={file} onSelect={onSelectFile} />
               ))}
               <div className="flex items-center gap-2 py-1 text-[11px] text-muted-foreground/70">
                 <Check className="h-3 w-3" />
@@ -529,20 +557,40 @@ function FileActivityRow({ activity }: { activity: { files: { name: string; acti
   )
 }
 
-function FileRow({ file }: { file: { name: string; action: 'create' | 'edit' | 'delete' } }) {
+function FileRow({
+  file,
+  onSelect,
+}: {
+  file: ActivityFile
+  onSelect: (file: ActivityFile) => void
+}) {
   const config = {
     create: { icon: FilePlus, label: 'Create file', color: 'text-foreground/70' },
     edit: { icon: FileEdit, label: 'Edit file', color: 'text-foreground/70' },
     delete: { icon: FileX, label: 'Delete file', color: 'text-foreground/70' },
   }[file.action]
   const Icon = config.icon
+  const clickable = Boolean(file.code || file.preview)
 
   return (
-    <div className="flex items-center gap-2 py-0.5 text-[12px]">
+    <button
+      onClick={() => clickable && onSelect(file)}
+      disabled={!clickable}
+      className={cn(
+        'flex w-full items-center gap-2 rounded-md py-0.5 pr-2 text-left text-[12px] transition-colors',
+        clickable && 'hover:bg-accent cursor-pointer'
+      )}
+      title={clickable ? 'View code' : undefined}
+    >
       <Icon className={cn('h-3 w-3 shrink-0', config.color)} />
       <span className="text-muted-foreground">{config.label}</span>
-      <code className="font-mono text-foreground/90">{file.name}</code>
-    </div>
+      <code className="flex-1 truncate font-mono text-foreground/90">{file.name}</code>
+      {clickable && (
+        <span className="shrink-0 text-[10px] text-muted-foreground/60 transition-colors group-hover:text-foreground">
+          →
+        </span>
+      )}
+    </button>
   )
 }
 

@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "The hero content (text and dashboard mockup) is **fully visible** (not faded out or transparent) — it appears as solid, opaque content that is simply shifted down slightly (likely due to a scroll effect). The text (headline, subheadline, buttons) and the dashboard mockup retain their full opacity and clarity; there is no fading or transparency applied to them.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782174090,
+  "id": "202606230821268aca661735924fc5",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "202606230821268aca661735924fc5",
+  "usage": {
+    "completion_tokens": 77,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1041,
+    "prompt_tokens_details": {
+      "cached_tokens": 7
+    },
+    "total_tokens": 1118
+  }
+}

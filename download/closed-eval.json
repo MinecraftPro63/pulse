@@ -1,0 +1,28 @@
+{
+  "choices": [
+    {
+      "finish_reason": "stop",
+      "index": 0,
+      "message": {
+        "content": "The code preview panel is not visible in this screenshot—it has been closed (slid away). On the right side of the chat area, there is no code preview panel; instead, the right side of the chat area shows the main chat interface with the AI’s response (including text about scaffolding the page, file creation details, and a \"Todos\" section), along with the chat input field at the bottom.",
+        "role": "assistant"
+      }
+    }
+  ],
+  "created": 1782174050,
+  "id": "20260623082047b52aecb14ca54bea",
+  "model": "glm-4.6v",
+  "object": "chat.completion",
+  "request_id": "20260623082047b52aecb14ca54bea",
+  "usage": {
+    "completion_tokens": 85,
+    "completion_tokens_details": {
+      "reasoning_tokens": 0
+    },
+    "prompt_tokens": 1012,
+    "prompt_tokens_details": {
+      "cached_tokens": 5
+    },
+    "total_tokens": 1097
+  }
+}

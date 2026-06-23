@@ -473,8 +473,16 @@ export const CHAT_THREADS: ChatThread[] = [
   },
 ]
 
+export interface ActivityFile {
+  name: string
+  action: 'create' | 'edit' | 'delete'
+  language?: string
+  code?: string
+  preview?: string
+}
+
 export interface FileActivity {
-  files: { name: string; action: 'create' | 'edit' | 'delete' }[]
+  files: ActivityFile[]
 }
 
 export interface TodoItem {
@@ -532,9 +540,138 @@ export const CHAT_MESSAGES: ChatMessage[] = [
     citations: [{ label: 'Design tokens', ref: 'figma://design-tokens' }],
     fileActivity: {
       files: [
-        { name: 'app/page.tsx', action: 'create' },
-        { name: 'components/hero.tsx', action: 'create' },
-        { name: 'components/feature-card.tsx', action: 'create' },
+        {
+          name: 'app/page.tsx',
+          action: 'create',
+          language: 'tsx',
+          code: `import { Hero } from '@/components/hero'
+import { FeatureCard } from '@/components/feature-card'
+import { Footer } from '@/components/footer'
+
+export default function Home() {
+  return (
+    <main className="min-h-screen bg-background text-foreground">
+      <Hero
+        title="One workspace. Infinite intelligence."
+        subtitle="The AI workspace that thinks with you."
+      />
+      <section className="mx-auto max-w-7xl px-6 py-24">
+        <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+          <FeatureCard
+            icon="zap"
+            title="Multi-agent workflows"
+            description="Chain specialized agents that collaborate end-to-end."
+          />
+          <FeatureCard
+            icon="search"
+            title="Knowledge search"
+            description="Cited answers grounded in your own docs."
+          />
+          <FeatureCard
+            icon="code"
+            title="Code generation"
+            description="Scaffold APIs, components, tests in seconds."
+          />
+        </div>
+      </section>
+      <Footer />
+    </main>
+  )
+}`,
+          preview: `<!DOCTYPE html>
+<html>
+  <body style="background:#0a0a0f;color:#fff;font-family:system-ui;padding:48px">
+    <h1 style="font-size:48px;margin:0 0 16px">
+      One workspace. <span style="color:#999">Infinite intelligence.</span>
+    </h1>
+    <p style="color:#888;font-size:18px;margin:0 0 48px">
+      The AI workspace that thinks with you.
+    </p>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px">
+      <div style="background:#15151c;padding:24px;border-radius:12px">
+        <div style="font-weight:600;margin-bottom:8px">Multi-agent workflows</div>
+        <div style="color:#888;font-size:14px">Chain specialized agents.</div>
+      </div>
+      <div style="background:#15151c;padding:24px;border-radius:12px">
+        <div style="font-weight:600;margin-bottom:8px">Knowledge search</div>
+        <div style="color:#888;font-size:14px">Cited answers from your docs.</div>
+      </div>
+      <div style="background:#15151c;padding:24px;border-radius:12px">
+        <div style="font-weight:600;margin-bottom:8px">Code generation</div>
+        <div style="color:#888;font-size:14px">Scaffold in seconds.</div>
+      </div>
+    </div>
+  </body>
+</html>`,
+        },
+        {
+          name: 'components/hero.tsx',
+          action: 'create',
+          language: 'tsx',
+          code: `'use client'
+
+import { motion } from 'framer-motion'
+
+interface HeroProps {
+  title: string
+  subtitle: string
+}
+
+export function Hero({ title, subtitle }: HeroProps) {
+  return (
+    <section className="relative overflow-hidden py-32">
+      <motion.div
+        initial={{ opacity: 0, y: 30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.8 }}
+        className="mx-auto max-w-4xl text-center"
+      >
+        <h1 className="text-5xl font-semibold tracking-tight sm:text-7xl">
+          {title}
+        </h1>
+        <p className="mt-6 text-lg text-muted-foreground">
+          {subtitle}
+        </p>
+        <div className="mt-10 flex justify-center gap-3">
+          <button className="rounded-lg bg-foreground px-6 py-3 text-sm font-medium text-background">
+            Launch App
+          </button>
+          <button className="rounded-lg border border-border px-6 py-3 text-sm font-medium">
+            Watch demo
+          </button>
+        </div>
+      </motion.div>
+    </section>
+  )
+}`,
+        },
+        {
+          name: 'components/feature-card.tsx',
+          action: 'create',
+          language: 'tsx',
+          code: `import { Zap, Search, Code } from 'lucide-react'
+
+const ICONS = { zap: Zap, search: Search, code: Code }
+
+interface FeatureCardProps {
+  icon: keyof typeof ICONS
+  title: string
+  description: string
+}
+
+export function FeatureCard({ icon, title, description }: FeatureCardProps) {
+  const Icon = ICONS[icon]
+  return (
+    <div className="group rounded-xl border border-border/60 bg-card/40 p-6 transition-all hover:border-foreground/20">
+      <div className="mb-4 grid h-10 w-10 place-items-center rounded-lg bg-accent">
+        <Icon className="h-5 w-5" />
+      </div>
+      <h3 className="mb-2 font-semibold">{title}</h3>
+      <p className="text-sm text-muted-foreground">{description}</p>
+    </div>
+  )
+}`,
+        },
       ],
     },
     todos: [
