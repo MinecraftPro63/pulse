@@ -28,12 +28,6 @@ const ACCENT_STYLES: Record<string, { bg: string; ring: string; text: string }> 
   },
 }
 
-const SPAN_CLASSES: Record<string, string> = {
-  sm: 'sm:col-span-2 lg:col-span-3',
-  md: 'sm:col-span-2 lg:col-span-4',
-  lg: 'sm:col-span-2 lg:col-span-6',
-}
-
 export function FeaturesGrid() {
   return (
     <section id="features" className="relative py-24 sm:py-32">
@@ -50,7 +44,8 @@ export function FeaturesGrid() {
           description="Pulse.ai replaces the patchwork of chat apps, search tools, file managers, code assistants and project trackers with a single, unified surface — all powered by your knowledge."
         />
 
-        <div className="mt-16 grid grid-cols-1 gap-4 sm:grid-cols-4 lg:grid-cols-12">
+        {/* Uniform 3-column grid — all cards equal size, even placement */}
+        <div className="mt-16 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map((feature, i) => {
             const accent = ACCENT_STYLES[feature.accent ?? 'pulse']
             return (
@@ -64,7 +59,7 @@ export function FeaturesGrid() {
                   delay: (i % 3) * 0.08,
                   ease: [0.22, 1, 0.36, 1],
                 }}
-                className={cn('bento-card group p-6', SPAN_CLASSES[feature.span ?? 'md'])}
+                className="bento-card group flex flex-col p-6"
               >
                 {/* Icon */}
                 <div
