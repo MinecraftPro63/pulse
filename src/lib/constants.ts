@@ -493,6 +493,16 @@ export interface TodoItem {
   done: boolean
 }
 
+export interface Attachment {
+  name: string
+  r2Key: string
+  section: string
+  folder: string
+  mimeType: string
+  publicUrl?: string | null
+  size?: number
+}
+
 export interface ChatMessage {
   id: string
   role: 'user' | 'assistant'
@@ -503,7 +513,7 @@ export interface ChatMessage {
   fileActivity?: FileActivity
   todos?: TodoItem[]
   thoughtProcess?: string
-  attachments?: { name: string; r2Key: string; folder: string; mimeType: string }[]
+  attachments?: Attachment[]
 }
 
 export const CHAT_MESSAGES: ChatMessage[] = [

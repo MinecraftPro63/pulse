@@ -41,10 +41,17 @@ export async function POST(request: NextRequest) {
     }
 
     const buffer = Buffer.from(await file.arrayBuffer())
+    const sectionParam = formData.get('section') as string | null
+    const validSections = ['chats', 'generated', 'projects', 'avatars', 'knowledge'] as const
+    const section = validSections.includes(sectionParam as typeof validSections[number])
+      ? (sectionParam as typeof validSections[number])
+      : 'chats'
+
     const result = await uploadToR2({
       filename: file.name,
       buffer,
       mimeType: file.type || undefined,
+      section,
     })
 
     return NextResponse.json(result)

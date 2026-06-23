@@ -3,7 +3,7 @@
 import * as React from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Paperclip, Send, Sparkles, Globe, FileUp, Code2, ChevronDown, Zap, FileText, FilePlus, FileEdit, FileX, Check, ListTodo, CheckCircle2, Circle, Brain, ExternalLink } from 'lucide-react'
-import { CHAT_MESSAGES, type ChatMessage, type TodoItem, type ActivityFile } from '@/lib/constants'
+import { CHAT_MESSAGES, type ChatMessage, type TodoItem, type ActivityFile, type Attachment } from '@/lib/constants'
 import { CodePreviewPanel } from '@/components/dashboard/code-preview-panel'
 import { cn } from '@/lib/utils'
 
@@ -16,8 +16,9 @@ export function ChatView({ activeThread }: ChatViewProps) {
   const [typing, setTyping] = React.useState(false)
   const [localMessages, setLocalMessages] = React.useState<ChatMessage[]>(CHAT_MESSAGES)
   const [selectedFile, setSelectedFile] = React.useState<ActivityFile | null>(null)
-  const [attachments, setAttachments] = React.useState<{ name: string; r2Key: string; folder: string; mimeType: string }[]>([])
+  const [attachments, setAttachments] = React.useState<Attachment[]>([])
   const [uploading, setUploading] = React.useState(false)
+  const [lightboxUrl, setLightboxUrl] = React.useState<string | null>(null)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
   const messagesEndRef = React.useRef<HTMLDivElement>(null)
 
@@ -26,6 +27,7 @@ export function ChatView({ activeThread }: ChatViewProps) {
     try {
       const formData = new FormData()
       formData.append('file', file)
+      formData.append('section', 'chats')
       const response = await fetch('/api/upload', { method: 'POST', body: formData })
       if (!response.ok) {
         const err = await response.json().catch(() => ({ error: 'Upload failed' }))
@@ -37,8 +39,11 @@ export function ChatView({ activeThread }: ChatViewProps) {
         {
           name: result.name,
           r2Key: result.key,
+          section: result.section,
           folder: result.folder,
           mimeType: result.mimeType,
+          publicUrl: result.publicUrl,
+          size: result.size,
         },
       ])
     } catch (error) {
@@ -189,26 +194,53 @@ export function ChatView({ activeThread }: ChatViewProps) {
             }}
           />
           <div className="rounded-2xl border border-border/60 bg-card/60 p-2 backdrop-blur-sm">
-            {/* Attachment chips */}
+            {/* Attachment chips — image thumbnails + file chips */}
             {attachments.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 border-b border-border/40 px-1 pb-2 mb-2">
-                {attachments.map((att, i) => (
-                  <span
-                    key={i}
-                    className="flex items-center gap-1.5 rounded-md bg-accent px-2 py-1 text-[11px] text-foreground/80"
-                  >
-                    <FileText className="h-3 w-3" />
-                    <span className="max-w-[160px] truncate">{att.name}</span>
-                    <span className="text-[9px] uppercase text-muted-foreground">{att.folder}</span>
-                    <button
-                      onClick={() => setAttachments((prev) => prev.filter((_, j) => j !== i))}
-                      className="ml-0.5 text-muted-foreground hover:text-foreground"
-                      aria-label="Remove attachment"
+              <div className="flex flex-wrap gap-2 border-b border-border/40 px-1 pb-2 mb-2">
+                {attachments.map((att, i) => {
+                  const isImage = att.folder === 'images' || att.mimeType.startsWith('image/')
+                  if (isImage && att.publicUrl) {
+                    return (
+                      <div
+                        key={i}
+                        className="group relative overflow-hidden rounded-lg border border-border/40 bg-background/60"
+                      >
+                        <img
+                          src={att.publicUrl}
+                          alt={att.name}
+                          className="h-16 w-16 object-cover"
+                          loading="lazy"
+                        />
+                        <button
+                          onClick={() => setAttachments((prev) => prev.filter((_, j) => j !== i))}
+                          className="absolute right-0.5 top-0.5 grid h-4 w-4 place-items-center rounded-full bg-background/80 text-foreground opacity-0 transition-opacity group-hover:opacity-100"
+                          aria-label="Remove attachment"
+                        >
+                          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round">
+                            <path d="M18 6L6 18M6 6l12 12" />
+                          </svg>
+                        </button>
+                      </div>
+                    )
+                  }
+                  return (
+                    <span
+                      key={i}
+                      className="flex items-center gap-1.5 rounded-md bg-accent px-2 py-1 text-[11px] text-foreground/80"
                     >
-                      ×
-                    </button>
-                  </span>
-                ))}
+                      <FileText className="h-3 w-3" />
+                      <span className="max-w-[160px] truncate">{att.name}</span>
+                      <span className="text-[9px] uppercase text-muted-foreground">{att.section}</span>
+                      <button
+                        onClick={() => setAttachments((prev) => prev.filter((_, j) => j !== i))}
+                        className="ml-0.5 text-muted-foreground hover:text-foreground"
+                        aria-label="Remove attachment"
+                      >
+                        ×
+                      </button>
+                    </span>
+                  )
+                })}
               </div>
             )}
             {uploading && (
@@ -275,7 +307,70 @@ export function ChatView({ activeThread }: ChatViewProps) {
 
       {/* Code preview panel — slides in from the right when a file is clicked */}
       <CodePreviewPanel file={selectedFile} onClose={() => setSelectedFile(null)} />
+
+      {/* Image lightbox — click any image attachment to view fullscreen */}
+      <ImageLightbox src={lightboxUrl} onClose={() => setLightboxUrl(null)} />
     </div>
+  )
+}
+
+/** Fullscreen image viewer — click backdrop, X, or press Esc to close */
+function ImageLightbox({ src, onClose }: { src: string | null; onClose: () => void }) {
+  React.useEffect(() => {
+    if (!src) return
+    const handler = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    window.addEventListener('keydown', handler)
+    // Lock body scroll while open
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', handler)
+      document.body.style.overflow = ''
+    }
+  }, [src, onClose])
+
+  return (
+    <AnimatePresence>
+      {src && (
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          onClick={onClose}
+          className="fixed inset-0 z-[100] flex items-center justify-center bg-background/95 p-8 backdrop-blur-md"
+        >
+          {/* Close button */}
+          <button
+            onClick={onClose}
+            className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-card/60 text-foreground backdrop-blur-sm transition-colors hover:bg-card"
+            aria-label="Close"
+          >
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M18 6L6 18M6 6l12 12" />
+            </svg>
+          </button>
+
+          {/* Image */}
+          <motion.img
+            initial={{ scale: 0.92, opacity: 0 }}
+            animate={{ scale: 1, opacity: 1 }}
+            exit={{ scale: 0.92, opacity: 0 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+            src={src}
+            alt="Preview"
+            onClick={(e) => e.stopPropagation()}
+            className="max-h-full max-w-full rounded-lg object-contain shadow-2xl"
+          />
+
+          {/* Hint */}
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 rounded-full bg-card/60 px-3 py-1 text-[11px] text-muted-foreground backdrop-blur-sm">
+            Click anywhere or press Esc to close
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   )
 }
 
@@ -370,19 +465,46 @@ function MessageBubble({
       >
         <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-accent px-4 py-2.5 text-sm leading-relaxed text-foreground">
           {renderContent(message.content)}
-          {/* Attachments */}
+          {/* Attachments — image thumbnails + file chips */}
           {message.attachments && message.attachments.length > 0 && (
-            <div className="mt-2 flex flex-wrap gap-1.5 border-t border-border/40 pt-2">
-              {message.attachments.map((att, i) => (
-                <span
-                  key={i}
-                  className="flex items-center gap-1.5 rounded-md bg-background/60 px-2 py-1 text-[11px] text-foreground/80"
-                >
-                  <FileText className="h-3 w-3" />
-                  <span className="max-w-[140px] truncate">{att.name}</span>
-                  <span className="text-[9px] uppercase text-muted-foreground">{att.folder}</span>
-                </span>
-              ))}
+            <div className="mt-2 flex flex-wrap gap-2 border-t border-border/40 pt-2">
+              {message.attachments.map((att, i) => {
+                const isImage = att.folder === 'images' || att.mimeType.startsWith('image/')
+                if (isImage && att.publicUrl) {
+                  return (
+                    <button
+                      key={i}
+                      onClick={() => setLightboxUrl(att.publicUrl!)}
+                      className="group relative overflow-hidden rounded-lg border border-border/40 bg-background/60 transition-all hover:border-foreground/30"
+                      title={`Click to view ${att.name}`}
+                    >
+                      <img
+                        src={att.publicUrl}
+                        alt={att.name}
+                        className="h-32 w-32 object-cover transition-transform group-hover:scale-105"
+                        loading="lazy"
+                      />
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-background/90 to-transparent px-2 py-1.5 text-left">
+                        <div className="truncate text-[10px] font-medium text-foreground">{att.name}</div>
+                      </div>
+                    </button>
+                  )
+                }
+                // Non-image: clickable chip
+                const Wrapper = att.publicUrl ? 'a' : 'div'
+                return (
+                  <Wrapper
+                    key={i}
+                    {...(att.publicUrl ? { href: att.publicUrl, target: '_blank', rel: 'noopener noreferrer' } : {})}
+                    className="flex items-center gap-1.5 rounded-md bg-background/60 px-2 py-1 text-[11px] text-foreground/80 transition-colors hover:bg-background/80 hover:text-foreground"
+                  >
+                    <FileText className="h-3 w-3" />
+                    <span className="max-w-[140px] truncate">{att.name}</span>
+                    <span className="text-[9px] uppercase text-muted-foreground">{att.section}</span>
+                    {att.publicUrl && <ExternalLink className="h-2.5 w-2.5 opacity-60" />}
+                  </Wrapper>
+                )
+              })}
             </div>
           )}
         </div>

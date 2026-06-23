@@ -5,8 +5,20 @@ import { S3Client, PutObjectCommand, ListObjectsV2Command, DeleteObjectCommand, 
  *
  * Bucket structure:
  *   pulse/
- *     files/    — code, text, PDFs, docs (anything not an image)
- *     images/   — JPG, PNG, GIF, WebP, SVG
+ *     chats/
+ *       files/    — files attached to chat messages (code, PDFs, docs)
+ *       images/   — images attached to chat messages
+ *     generated/
+ *       websites/ — website generation output (HTML, screenshots)
+ *       images/   — AI-generated images
+ *       code/     — AI-generated code files
+ *     projects/
+ *       files/    — project-level files
+ *       images/   — project thumbnails, assets
+ *     avatars/    — user profile pictures
+ *     knowledge/  — uploaded knowledge base docs
+ *
+ * Default upload path: chats/files/ or chats/images/
  */
 
 const R2_ACCOUNT_ID = process.env.R2_ACCOUNT_ID
@@ -41,42 +53,55 @@ const IMAGE_MIME_TYPES = new Set([
 
 const IMAGE_EXTENSIONS = /\.(jpg|jpeg|png|gif|webp|svg|bmp|tiff)$/i
 
+export type R2Section = 'chats' | 'generated' | 'projects' | 'avatars' | 'knowledge'
+export type R2Folder = 'files' | 'images' | 'websites' | 'code'
+
 export interface R2UploadResult {
   key: string
   bucket: string
-  folder: 'files' | 'images'
+  section: R2Section
+  folder: R2Folder
   name: string
   size: number
   mimeType: string
+  publicUrl: string | null
 }
 
 /**
- * Determines whether a file should go to the `images/` or `files/` folder
- * based on its MIME type and filename extension.
+ * Determines whether a file is an image based on MIME type and extension.
  */
-export function pickFolder(filename: string, mimeType?: string): 'files' | 'images' {
-  if (mimeType && IMAGE_MIME_TYPES.has(mimeType.toLowerCase())) {
-    return 'images'
-  }
-  if (IMAGE_EXTENSIONS.test(filename)) {
-    return 'images'
-  }
-  return 'files'
+export function isImageFile(filename: string, mimeType?: string): boolean {
+  if (mimeType && IMAGE_MIME_TYPES.has(mimeType.toLowerCase())) return true
+  if (IMAGE_EXTENSIONS.test(filename)) return true
+  return false
 }
 
 /**
- * Uploads a file to R2, routing to `files/` or `images/` based on type.
- * Returns the upload metadata.
+ * Uploads a file to R2, routing to the appropriate section/folder.
+ * Defaults to the "chats" section.
  */
 export async function uploadToR2(params: {
   filename: string
   buffer: Buffer | Uint8Array
   mimeType?: string
+  section?: R2Section
 }): Promise<R2UploadResult> {
-  const folder = pickFolder(params.filename, params.mimeType)
-  // Avoid collisions by prefixing with a timestamp
+  const section = params.section ?? 'chats'
+  const folder: R2Folder = isImageFile(params.filename, params.mimeType) ? 'images' : 'files'
+
+  // Map section → allowed folders. For chats/projects we use files|images.
+  // For generated we use websites|images|code. For avatars/knowledge, flat.
+  let key: string
   const safeName = params.filename.replace(/[^a-zA-Z0-9._-]/g, '_')
-  const key = `${folder}/${Date.now()}-${safeName}`
+  const timestamp = Date.now()
+
+  if (section === 'avatars') {
+    key = `avatars/${timestamp}-${safeName}`
+  } else if (section === 'knowledge') {
+    key = `knowledge/${timestamp}-${safeName}`
+  } else {
+    key = `${section}/${folder}/${timestamp}-${safeName}`
+  }
 
   await s3Client.send(
     new PutObjectCommand({
@@ -90,10 +115,12 @@ export async function uploadToR2(params: {
   return {
     key,
     bucket: R2_BUCKET_NAME,
+    section,
     folder,
     name: params.filename,
     size: params.buffer.byteLength,
     mimeType: params.mimeType ?? 'application/octet-stream',
+    publicUrl: getR2PublicUrl(key),
   }
 }
 
