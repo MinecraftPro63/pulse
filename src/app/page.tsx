@@ -33,7 +33,7 @@ export default function Home() {
   const [activeThread, setActiveThread] = React.useState<string>('')
   const [mobileSidebarOpen, setMobileSidebarOpen] = React.useState(false)
   const [sidebarCollapsed, setSidebarCollapsed] = React.useState(false)
-  const [selectedModelId, setSelectedModelId] = React.useState('gemini-2.5-flash')
+  const [selectedModelId, setSelectedModelId] = React.useState('pulse-ai')
   const [chatBrowseRefreshKey, setChatBrowseRefreshKey] = React.useState(0)
 
   // Sync URL hash so the user can deep-link

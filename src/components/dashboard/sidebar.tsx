@@ -527,6 +527,7 @@ interface TopbarModel {
 }
 
 const TOPBAR_MODELS: TopbarModel[] = [
+  { id: 'pulse-ai', name: 'Pulse AI (Built-in)', vendor: 'Other', description: 'Free. Works everywhere. No API key needed.' },
   { id: 'claude-opus-4-8', name: 'Claude Opus 4.8', vendor: 'Claude', description: 'Most capable. Best for complex reasoning.' },
   { id: 'claude-opus-4-7', name: 'Claude Opus 4.7', vendor: 'Claude', description: 'Previous Opus. Strong, stable, cheaper.' },
   { id: 'claude-sonnet-4-6', name: 'Claude Sonnet 4.6', vendor: 'Claude', description: 'Balanced speed and intelligence.' },

@@ -200,7 +200,7 @@ export function ChatView({ activeThread, onChatCreated }: ChatViewProps) {
       const aiResponse = await fetch(`/api/chats/${finalChatId}/ai`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ model: 'gemini-2.5-flash' }),
+        body: JSON.stringify({ model: 'pulse-ai' }),
       })
 
       if (!aiResponse.ok) {

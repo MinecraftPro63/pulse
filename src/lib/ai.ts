@@ -43,8 +43,8 @@ Be concise but thorough. Use markdown formatting in responses.`
 }
 
 /**
- * Call the appropriate AI provider based on the model selected.
- * Uses the user's stored API keys.
+ * Call the AI. Uses Z.ai's built-in LLM by default (works everywhere, no API key needed).
+ * If the user has their own API key for the selected model, uses that instead.
  */
 export async function callAI(
   userId: string,
@@ -54,24 +54,78 @@ export async function callAI(
   const user = await getFullUser(userId)
   if (!user) throw new Error('User not found')
 
-  // Determine provider from model name
-  if (model.startsWith('claude')) {
-    return callClaude(user.claudeApiKey, model, messages)
-  }
-  if (model.startsWith('chatgpt') || model.startsWith('gpt')) {
-    return callOpenAI(user.openaiApiKey, model, messages)
-  }
-  if (model.startsWith('gemini')) {
-    return callGemini(user.geminiApiKey, model, messages)
+  // "pulse-ai" uses Z.ai's built-in LLM (free, works everywhere, no API key needed)
+  if (model === 'pulse-ai') {
+    return await callZai(messages)
   }
 
-  // Default to Gemini
-  return callGemini(user.geminiApiKey, 'gemini-2.0-flash', messages)
+  // Check if user has their own API key for the selected model
+  const hasOwnKey =
+    (model.startsWith('claude') && user.claudeApiKey) ||
+    (model.startsWith('chatgpt') && user.openaiApiKey) ||
+    (model.startsWith('gemini') && user.geminiApiKey)
+
+  if (hasOwnKey) {
+    // Try the user's own key first
+    try {
+      if (model.startsWith('claude')) {
+        return await callClaude(user.claudeApiKey, model, messages)
+      }
+      if (model.startsWith('chatgpt')) {
+        return await callOpenAI(user.openaiApiKey, model, messages)
+      }
+      if (model.startsWith('gemini')) {
+        return await callGemini(user.geminiApiKey, model, messages)
+      }
+    } catch (error) {
+      // If it's a regional restriction or quota error, fall back to Z.ai
+      const msg = error instanceof Error ? error.message : ''
+      if (msg.includes('location is not supported') || msg.includes('quota')) {
+        console.log('[AI] User API key failed, falling back to Z.ai:', msg.slice(0, 100))
+        return await callZai(messages)
+      }
+      throw error
+    }
+  }
+
+  // Default: use Z.ai's built-in LLM (no API key needed, works everywhere)
+  return await callZai(messages)
+}
+
+/**
+ * Call Z.ai's built-in LLM using the z-ai-web-dev-sdk.
+ * This works everywhere — no regional restrictions, no API key needed.
+ */
+async function callZai(messages: ChatMessageForAI[]): Promise<AIResponse> {
+  // Dynamic import to avoid issues if the SDK isn't loaded yet
+  const ZAI = (await import('z-ai-web-dev-sdk')).default
+
+  const zai = await ZAI.create()
+
+  // Convert messages to the format z-ai expects
+  // The SDK accepts standard chat completion format
+  const systemMsg = messages.find((m) => m.role === 'system')
+  const conversationMessages = messages.filter((m) => m.role !== 'system')
+
+  const response = await zai.chat.completions.create({
+    messages: [
+      ...(systemMsg ? [{ role: 'system' as const, content: systemMsg.content }] : []),
+      ...conversationMessages.map((m) => ({
+        role: m.role as 'user' | 'assistant',
+        content: m.content,
+      })),
+    ],
+    thinking: { type: 'disabled' },
+  })
+
+  const content = response.choices?.[0]?.message?.content || ''
+  const tokens = response.usage?.total_tokens || Math.ceil(content.length / 4)
+
+  return { content, tokens }
 }
 
 /**
  * Call Google Gemini API.
- * Docs: https://ai.google.dev/gemini-api/docs/text-generation
  */
 async function callGemini(
   apiKey: string | null,
@@ -82,7 +136,6 @@ async function callGemini(
     throw new Error('No Gemini API key set. Add one in Settings → AI Models.')
   }
 
-  // Map display model names to actual Gemini model IDs
   const modelMap: Record<string, string> = {
     'gemini-2.5-flash': 'gemini-2.5-flash',
     'gemini-2.5-pro': 'gemini-2.5-pro',
@@ -93,11 +146,9 @@ async function callGemini(
   }
   const actualModel = modelMap[model] || 'gemini-2.0-flash'
 
-  // Extract system prompt (Gemini handles it separately)
   const systemMsg = messages.find((m) => m.role === 'system')
   const conversationMessages = messages.filter((m) => m.role !== 'system')
 
-  // Build Gemini "contents" format
   const contents = conversationMessages.map((m) => ({
     role: m.role === 'assistant' ? 'model' : 'user',
     parts: [{ text: m.content }],
