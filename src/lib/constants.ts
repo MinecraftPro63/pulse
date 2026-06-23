@@ -503,6 +503,7 @@ export interface ChatMessage {
   fileActivity?: FileActivity
   todos?: TodoItem[]
   thoughtProcess?: string
+  attachments?: { name: string; r2Key: string; folder: string; mimeType: string }[]
 }
 
 export const CHAT_MESSAGES: ChatMessage[] = [

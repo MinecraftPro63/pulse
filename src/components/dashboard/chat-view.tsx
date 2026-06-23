@@ -16,7 +16,38 @@ export function ChatView({ activeThread }: ChatViewProps) {
   const [typing, setTyping] = React.useState(false)
   const [localMessages, setLocalMessages] = React.useState<ChatMessage[]>(CHAT_MESSAGES)
   const [selectedFile, setSelectedFile] = React.useState<ActivityFile | null>(null)
+  const [attachments, setAttachments] = React.useState<{ name: string; r2Key: string; folder: string; mimeType: string }[]>([])
+  const [uploading, setUploading] = React.useState(false)
+  const fileInputRef = React.useRef<HTMLInputElement>(null)
   const messagesEndRef = React.useRef<HTMLDivElement>(null)
+
+  const handleFileUpload = async (file: File) => {
+    setUploading(true)
+    try {
+      const formData = new FormData()
+      formData.append('file', file)
+      const response = await fetch('/api/upload', { method: 'POST', body: formData })
+      if (!response.ok) {
+        const err = await response.json().catch(() => ({ error: 'Upload failed' }))
+        throw new Error(err.error || 'Upload failed')
+      }
+      const result = await response.json()
+      setAttachments((prev) => [
+        ...prev,
+        {
+          name: result.name,
+          r2Key: result.key,
+          folder: result.folder,
+          mimeType: result.mimeType,
+        },
+      ])
+    } catch (error) {
+      console.error('[upload] failed:', error)
+      alert(error instanceof Error ? error.message : 'Upload failed')
+    } finally {
+      setUploading(false)
+    }
+  }
 
   React.useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' })
@@ -29,16 +60,18 @@ export function ChatView({ activeThread }: ChatViewProps) {
   }, [activeThread])
 
   const send = () => {
-    if (!input.trim()) return
+    if (!input.trim() && attachments.length === 0) return
     const userMsg: ChatMessage = {
       id: `u-${Date.now()}`,
       role: 'user',
       content: input,
       timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
-      tokens: Math.max(8, Math.round(input.trim().split(/\s+/).length * 1.4)),
+      tokens: Math.max(8, Math.round((input.trim() || '').split(/\s+/).length * 1.4)),
+      attachments: attachments.length > 0 ? attachments : undefined,
     }
     setLocalMessages((m) => [...m, userMsg])
     setInput('')
+    setAttachments([])
     setTyping(true)
 
     setTimeout(() => {
@@ -142,7 +175,48 @@ export function ChatView({ activeThread }: ChatViewProps) {
       {/* Input */}
       <div className="border-t border-border/60 p-4">
         <div className="mx-auto max-w-3xl">
+          {/* Hidden file input for the paperclip button */}
+          <input
+            ref={fileInputRef}
+            type="file"
+            multiple
+            className="hidden"
+            onChange={(e) => {
+              const files = Array.from(e.target.files ?? [])
+              files.forEach(handleFileUpload)
+              // Reset so the same file can be re-selected later
+              if (fileInputRef.current) fileInputRef.current.value = ''
+            }}
+          />
           <div className="rounded-2xl border border-border/60 bg-card/60 p-2 backdrop-blur-sm">
+            {/* Attachment chips */}
+            {attachments.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 border-b border-border/40 px-1 pb-2 mb-2">
+                {attachments.map((att, i) => (
+                  <span
+                    key={i}
+                    className="flex items-center gap-1.5 rounded-md bg-accent px-2 py-1 text-[11px] text-foreground/80"
+                  >
+                    <FileText className="h-3 w-3" />
+                    <span className="max-w-[160px] truncate">{att.name}</span>
+                    <span className="text-[9px] uppercase text-muted-foreground">{att.folder}</span>
+                    <button
+                      onClick={() => setAttachments((prev) => prev.filter((_, j) => j !== i))}
+                      className="ml-0.5 text-muted-foreground hover:text-foreground"
+                      aria-label="Remove attachment"
+                    >
+                      ×
+                    </button>
+                  </span>
+                ))}
+              </div>
+            )}
+            {uploading && (
+              <div className="flex items-center gap-2 border-b border-border/40 px-2 pb-2 mb-2 text-[11px] text-muted-foreground">
+                <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-foreground" />
+                Uploading to R2…
+              </div>
+            )}
             <textarea
               value={input}
               onChange={(e) => setInput(e.target.value)}
@@ -158,7 +232,17 @@ export function ChatView({ activeThread }: ChatViewProps) {
             />
             <div className="flex items-center justify-between gap-2 px-1">
               <div className="flex items-center gap-1">
-                {[Paperclip, Globe, Code2, FileUp].map((Icon, i) => (
+                {/* Paperclip — wired to upload */}
+                <button
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={uploading}
+                  className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground disabled:opacity-50"
+                  aria-label="Attach file"
+                  title="Attach file (uploads to R2)"
+                >
+                  <Paperclip className="h-4 w-4" />
+                </button>
+                {[Globe, Code2, FileUp].map((Icon, i) => (
                   <button
                     key={i}
                     className="rounded-md p-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
@@ -174,7 +258,7 @@ export function ChatView({ activeThread }: ChatViewProps) {
               </div>
               <button
                 onClick={send}
-                disabled={!input.trim()}
+                disabled={!input.trim() && attachments.length === 0}
                 className="grid h-8 w-8 place-items-center rounded-lg bg-foreground text-background shadow-lg transition-all hover:opacity-90 disabled:opacity-40 disabled:shadow-none"
                 aria-label="Send"
               >
@@ -286,6 +370,21 @@ function MessageBubble({
       >
         <div className="max-w-[85%] rounded-2xl rounded-tr-sm bg-accent px-4 py-2.5 text-sm leading-relaxed text-foreground">
           {renderContent(message.content)}
+          {/* Attachments */}
+          {message.attachments && message.attachments.length > 0 && (
+            <div className="mt-2 flex flex-wrap gap-1.5 border-t border-border/40 pt-2">
+              {message.attachments.map((att, i) => (
+                <span
+                  key={i}
+                  className="flex items-center gap-1.5 rounded-md bg-background/60 px-2 py-1 text-[11px] text-foreground/80"
+                >
+                  <FileText className="h-3 w-3" />
+                  <span className="max-w-[140px] truncate">{att.name}</span>
+                  <span className="text-[9px] uppercase text-muted-foreground">{att.folder}</span>
+                </span>
+              ))}
+            </div>
+          )}
         </div>
         <MessageMeta message={message} align="right" />
       </motion.div>
