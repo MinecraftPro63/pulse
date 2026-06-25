@@ -481,6 +481,14 @@ export interface ActivityFile {
   deletions?: number
 }
 
+export interface Citation {
+  title: string
+  url: string
+  snippet?: string
+  host?: string
+  date?: string
+}
+
 export interface FileActivity {
   files: ActivityFile[]
 }
@@ -511,7 +519,7 @@ export interface ChatMessage {
   tokens?: number
   inputTokens?: number
   outputTokens?: number
-  citations?: { label: string; ref: string }[]
+  citations?: Citation[]
   fileActivity?: FileActivity
   todos?: TodoItem[]
   thoughtProcess?: string
